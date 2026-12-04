@@ -45,8 +45,28 @@ streams R2 content with byte-range support for seeking, retaining same-origin
 canvas/OCR access without making the bucket public. **Render outbound bandwidth
 still applies** to this proxy; R2's free egress does not waive Render's own
 transfer charges. A future direct signed-delivery option can reduce that traffic
-after its CORS and private-access behavior are tested. No R2 browser CORS setting
-is needed for the current server-mediated delivery path.
+after its CORS and private-access behavior are tested. The current server-mediated
+delivery path does not need bucket CORS. Direct browser multipart uploads do: add
+only the exact development app origin, allow `PUT`, `GET`, and `HEAD`, allow only
+the request headers the client actually sends (initially `content-type`), and
+expose `ETag` so the browser can report completed parts. Do not use `*` for origins
+or enable public bucket access. Add production origins only as part of a separately
+approved rollout.
+
+For direct multipart uploads, persist the R2 upload ID, generated object key,
+declared size and client SHA-256 in the authorized upload-session record. Issue
+short-lived part URLs only after checking that session's lesson scope and state.
+Resume by listing parts from R2 and reconciling their part numbers, ETags and
+sizes; do not trust a browser-only part list. On completion, verify contiguous
+parts, the 10 MiB minimum for every non-final part, total size, and the completed
+object's full downloaded SHA-256 before linking it to a golfer or lesson. Abort
+pending multipart uploads when a session is canceled or expires. These service
+primitives do not replace the separate guest-session authorization and database
+integration work.
+
+Configure one lifecycle rule for **incomplete multipart uploads only**: abort
+them after 7 days. Do not set object-expiration rules for completed media here;
+completed originals follow the approved retention and deletion policy.
 
 Do not change the bucket/prefix or discard the credentials after saving remote
 media. Existing unmarked file references require the R2 backend for remote reads;

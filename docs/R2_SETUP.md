@@ -46,12 +46,12 @@ canvas/OCR access without making the bucket public. **Render outbound bandwidth
 still applies** to this proxy; R2's free egress does not waive Render's own
 transfer charges. A future direct signed-delivery option can reduce that traffic
 after its CORS and private-access behavior are tested. The current server-mediated
-delivery path does not need bucket CORS. Direct browser multipart uploads do: add
-only the exact development app origin, allow `PUT`, `GET`, and `HEAD`, allow only
-the request headers the client actually sends (initially `content-type`), and
-expose `ETag` so the browser can report completed parts. Do not use `*` for origins
-or enable public bucket access. Add production origins only as part of a separately
-approved rollout.
+delivery path does not need bucket CORS. The initial direct-upload development
+rule is limited to `http://localhost:8000`: `PUT` only, `content-type` only,
+`ETag` exposed, and a 300-second preflight cache. Replace the localhost origin
+with the exact development Render origin when that service is identified; do not
+add production origins without a separately approved rollout. Never use `*` or
+enable public bucket access.
 
 For direct multipart uploads, persist the R2 upload ID, generated object key,
 declared size and client SHA-256 in the authorized upload-session record. Issue

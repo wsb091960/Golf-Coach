@@ -108,6 +108,18 @@ def test_deletes_object_when_actual_sha256_does_not_match():
     assert client.deleted == ["golf-coach/session_videos/clip.mp4"]
 
 
+def test_deletes_completed_object_when_saved_part_checksum_does_not_match():
+    client = FakeR2()
+    data = b"the final object bytes are checked against the saved part digest"
+    service, upload_id, _ = start_upload(client, data)
+    add_part(client, 1, data)
+    with pytest.raises(MultipartUploadError, match="part integrity"):
+        service.complete("golf-coach/session_videos/clip.mp4", upload_id,
+            expected_size=len(data), expected_part_hashes={1: "0" * 64},
+            submitted_parts=[{"part_number": 1, "etag": '"part-1"'}])
+    assert client.deleted == ["golf-coach/session_videos/clip.mp4"]
+
+
 @pytest.mark.parametrize("key,size,digest", [("../unsafe.mp4", 10, "0" * 64),
     ("safe.mp4", 10, "bad"), ("safe.mp4", 0, "0" * 64)])
 def test_rejects_invalid_object_metadata(key, size, digest):

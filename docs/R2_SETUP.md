@@ -7,38 +7,37 @@ files, or rewrite Git history. The default remains local until configured.
 
 ## Enable the storage account
 
-1. Open the [Cloudflare dashboard](https://dash.cloudflare.com/), select
-   **Storage & databases > R2 > Overview**, and enable R2. Its checkout flow may
-   require billing details. Review the usage-based terms there.
-2. Create a **private Standard storage** bucket, for example `wsbco-golf-media`.
-   Leave public access and the public development URL disabled. Use a different
-   private bucket for podcast masters, for example `busterball-media`.
-3. Create an R2 S3 token with **Object Read & Write**, scoped to the Golf Coach
-   bucket. Save the Access Key ID and Secret Access Key directly in the app's
-   hosting settings; do not paste them into chat or source files. Use separate
-   credentials for the podcast bucket.
+1. The R2 subscription is active and the private Standard bucket
+   `wsbco-golf-videos` exists. Keep public access and the public development URL
+   disabled.
+2. Use an R2 S3 token with **Object Read & Write**, scoped only to
+   `wsbco-golf-videos`. Save its Access Key ID and Secret Access Key directly in
+   Render; do not paste them into chat or source files.
 
 The two projects share the account's free allowance; each bucket does not get a
 separate 10 GB allowance. Check current [R2 pricing](https://developers.cloudflare.com/r2/pricing/).
 
 ## Configure Golf Coach on Render
 
-Use the existing `Golf-Coach` service in William's workspace, then its
-**Environment** settings. Add these settings without removing existing ones:
+Configure only the dedicated development service
+[`golf-coach-pr31-r2-dev`](https://dashboard.render.com/web/srv-dc9433navr4c73c0gpog),
+which follows PR #31's `feature/r2-media-storage` branch. It has auto-deploy
+disabled. Do not configure the production `Golf-Coach` service as part of this
+work. Add these settings without removing existing variables:
 
 | Setting | Value |
 |---|---|
 | `R2_ACCOUNT_ID` | Cloudflare's 32-character account ID |
-| `R2_BUCKET` | The private Golf Coach bucket name |
+| `R2_BUCKET` | `wsbco-golf-videos` |
 | `R2_ACCESS_KEY_ID` | Secret credential from R2 |
 | `R2_SECRET_ACCESS_KEY` | Secret credential from R2 |
 | `R2_PREFIX` | `golf-coach` (keep stable once media is saved) |
-| `MEDIA_STORAGE_BACKEND` | `r2` when ready to enable new remote writes |
+| `MEDIA_STORAGE_BACKEND` | `r2` in this development service after all credentials are set |
 
-Deploy the reviewed source with `MEDIA_STORAGE_BACKEND=local` first if staging
-the code before the account is ready. Configure and test R2 with synthetic data
-before enabling real student uploads. A backend of `r2` with incomplete settings
-is an error; it will not silently continue saving new uploads locally.
+Production must retain `MEDIA_STORAGE_BACKEND=local`. Configure and test R2 with
+synthetic data in the PR development service before enabling real student
+uploads. A backend of `r2` with incomplete settings is an error; it will not
+silently continue saving new uploads locally.
 
 Private media stays behind the existing owner-authenticated app routes. The app
 streams R2 content with byte-range support for seeking, retaining same-origin
@@ -46,23 +45,22 @@ canvas/OCR access without making the bucket public. **Render outbound bandwidth
 still applies** to this proxy; R2's free egress does not waive Render's own
 transfer charges. A future direct signed-delivery option can reduce that traffic
 after its CORS and private-access behavior are tested. The current server-mediated
-delivery path does not need bucket CORS. The initial direct-upload development
-rule is limited to `http://localhost:8000`: `PUT` only, `content-type` only,
-`ETag` exposed, and a 300-second preflight cache. Replace the localhost origin
-with the exact development Render origin when that service is identified; do not
-add production origins without a separately approved rollout. Never use `*` or
-enable public bucket access.
+delivery path does not need bucket CORS. Direct multipart uploads use the exact
+development origin `https://golf-coach-pr31-r2-dev.onrender.com`: allow `PUT`
+only, `content-type` only, expose `ETag`, and use a 300-second preflight cache.
+Do not add production origins. Never use `*` or enable public bucket access.
 
 For direct multipart uploads, persist the R2 upload ID, generated object key,
-declared size and client SHA-256 in the authorized upload-session record. Issue
-short-lived part URLs only after checking that session's lesson scope and state.
+declared size, video metadata and per-part client SHA-256 values in an
+authorized upload-session database row. Issue 15-minute part URLs only after
+checking that row's coaching-session scope. Upload parts at a fixed 16 MiB size
+(except the final part); R2 requires equal non-final sizes and a 5 MiB minimum.
 Resume by listing parts from R2 and reconciling their part numbers, ETags and
-sizes; do not trust a browser-only part list. On completion, verify contiguous
-parts, the 10 MiB minimum for every non-final part, total size, and the completed
-object's full downloaded SHA-256 before linking it to a golfer or lesson. Abort
-pending multipart uploads when a session is canceled or expires. These service
-primitives do not replace the separate guest-session authorization and database
-integration work.
+sizes with the database; do not trust a browser-only part list. On completion,
+verify contiguous parts, total size, every saved per-part SHA-256 against the
+completed object, and calculate the full object's SHA-256 before attaching the
+video to its lesson. The bucket's existing lifecycle rule aborts abandoned
+multipart uploads after 7 days. Completed objects are not expired by that rule.
 
 Configure one lifecycle rule for **incomplete multipart uploads only**: abort
 them after 7 days. Do not set object-expiration rules for completed media here;

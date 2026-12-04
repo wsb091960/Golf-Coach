@@ -11,7 +11,7 @@ import re
 from typing import Any, Iterable
 
 
-MIN_PART_SIZE = 10 * 1024 * 1024
+MIN_PART_SIZE = 5 * 1024 * 1024
 MAX_PARTS = 10_000
 DEFAULT_URL_TTL_SECONDS = 900
 SHA256_RE = re.compile(r"^[a-fA-F0-9]{64}$")
@@ -49,20 +49,23 @@ class R2MultipartUploads:
         return cls(media_store.client, media_store.bucket)
 
     def initiate(self, key: str, *, content_type: str, expected_size: int,
-                 expected_sha256: str) -> str:
+                 expected_sha256: str | None = None) -> str:
         if not key or key.startswith("/") or ".." in key.split("/"):
             raise MultipartUploadError("Invalid object key")
         if not content_type or len(content_type) > 255:
             raise MultipartUploadError("Invalid content type")
         if int(expected_size) <= 0:
             raise MultipartUploadError("Upload size must be positive")
-        if not SHA256_RE.fullmatch(str(expected_sha256 or "")):
-            raise MultipartUploadError("A valid SHA-256 digest is required")
+        if expected_sha256 and not SHA256_RE.fullmatch(str(expected_sha256)):
+            raise MultipartUploadError("Invalid SHA-256 digest")
+        metadata = {"expected-size": str(int(expected_size))}
+        if expected_sha256:
+            metadata["sha256"] = expected_sha256.lower()
         response = self.client.create_multipart_upload(
             Bucket=self.bucket,
             Key=key,
             ContentType=content_type,
-            Metadata={"sha256": expected_sha256.lower(), "expected-size": str(int(expected_size))},
+            Metadata=metadata,
         )
         upload_id = response.get("UploadId")
         if not upload_id:
@@ -108,9 +111,11 @@ class R2MultipartUploads:
         return parts
 
     def complete(self, key: str, upload_id: str, *, expected_size: int,
-                 expected_sha256: str, submitted_parts: Iterable[dict[str, Any]]) -> dict[str, Any]:
-        if not SHA256_RE.fullmatch(str(expected_sha256 or "")):
-            raise MultipartUploadError("A valid SHA-256 digest is required")
+                 expected_sha256: str | None = None,
+                 expected_part_hashes: dict[int, str] | None = None,
+                 submitted_parts: Iterable[dict[str, Any]]) -> dict[str, Any]:
+        if expected_sha256 and not SHA256_RE.fullmatch(str(expected_sha256)):
+            raise MultipartUploadError("Invalid SHA-256 digest")
         expected_size = int(expected_size)
         if expected_size <= 0:
             raise MultipartUploadError("Upload size must be positive")
@@ -136,7 +141,11 @@ class R2MultipartUploads:
             if submitted["PartNumber"] != remote["part_number"] or submitted["ETag"] != remote["etag"]:
                 raise MultipartUploadError("Submitted parts do not match parts stored by R2")
         if any(part["size"] < MIN_PART_SIZE for part in remote_parts[:-1]):
-            raise MultipartUploadError("Every non-final part must be at least 10 MiB")
+            raise MultipartUploadError("Every non-final part must be at least 5 MiB")
+        if remote_parts and any(
+            part["size"] != remote_parts[0]["size"] for part in remote_parts[:-1]
+        ):
+            raise MultipartUploadError("All non-final parts must have the same size")
         actual_size = sum(part["size"] for part in remote_parts)
         if actual_size != expected_size:
             raise MultipartUploadError("Uploaded part sizes do not match the declared file size")
@@ -153,16 +162,33 @@ class R2MultipartUploads:
         digest = hashlib.sha256()
         response = self.client.get_object(Bucket=self.bucket, Key=key)
         body = response["Body"]
+        part_hashes = expected_part_hashes or {}
         try:
-            for block in iter(lambda: body.read(1024 * 1024), b""):
-                digest.update(block)
+            for part in remote_parts:
+                remaining = part["size"]
+                part_digest = hashlib.sha256()
+                while remaining:
+                    block = body.read(min(1024 * 1024, remaining))
+                    if not block:
+                        raise MultipartUploadError("Completed object ended before the declared parts")
+                    remaining -= len(block)
+                    digest.update(block)
+                    part_digest.update(block)
+                expected_part_hash = part_hashes.get(part["part_number"])
+                if expected_part_hash and part_digest.hexdigest() != expected_part_hash.lower():
+                    self.client.delete_object(Bucket=self.bucket, Key=key)
+                    raise MultipartUploadError("Completed object part integrity verification failed")
+            if body.read(1):
+                self.client.delete_object(Bucket=self.bucket, Key=key)
+                raise MultipartUploadError("Completed object contains bytes beyond the declared size")
         finally:
             body.close()
         verified_sha256 = digest.hexdigest()
-        if verified_sha256 != expected_sha256.lower():
+        if expected_sha256 and verified_sha256 != expected_sha256.lower():
             self.client.delete_object(Bucket=self.bucket, Key=key)
             raise MultipartUploadError("Completed object SHA-256 verification failed")
-        if metadata.get("Metadata", {}).get("sha256") not in (None, expected_sha256.lower()):
+        stored_sha256 = metadata.get("Metadata", {}).get("sha256")
+        if expected_sha256 and stored_sha256 not in (None, expected_sha256.lower()):
             self.client.delete_object(Bucket=self.bucket, Key=key)
             raise MultipartUploadError("Completed object metadata does not match the declared SHA-256")
         return {"key": key, "size": expected_size, "sha256": verified_sha256,

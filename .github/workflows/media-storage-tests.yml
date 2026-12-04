@@ -5,6 +5,7 @@ on:
     paths:
       - 'app/**'
       - 'tests/test_media_storage.py'
+      - 'tests/test_r2_multipart.py'
       - 'tests/test_image_storage.py'
       - 'tests/test_media_migration.py'
       - 'tests/test_onform_r2_flow.py'
@@ -22,5 +23,5 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt pytest httpx
-      - run: python -m pytest -q tests/test_media_storage.py tests/test_image_storage.py tests/test_media_migration.py tests/test_onform_r2_flow.py tests/test_database_image_migration.py
+      - run: python -m pytest -q tests/test_media_storage.py tests/test_image_storage.py tests/test_media_migration.py tests/test_onform_r2_flow.py tests/test_database_image_migration.py tests/test_r2_multipart.py
       - run: node tests/onform_screenshot_import.test.js

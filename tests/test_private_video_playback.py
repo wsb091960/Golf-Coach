@@ -113,6 +113,8 @@ class PrivateVideoPlaybackTests(unittest.TestCase):
         response = self.client.get("/sessions/session?tab=screenshots")
         self.assertEqual(response.status_code, 200, response.text[:500])
         self.assertIn('/sessions/session/videos/video/stream', response.text)
+        self.assertIn('data-open-video', response.text)
+        self.assertIn('Add Swing Video', response.text)
         self.assertIn('data-video-speed', response.text)
         self.assertIn('data-video-timeline', response.text)
         self.assertIn('data-video-fullscreen', response.text)

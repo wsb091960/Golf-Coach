@@ -17,11 +17,16 @@ def run(live=False, bridge=False):
         from app.video_store import VIDEO_STORAGE as storage
         from app.database import Base, SessionLocal, engine
         from app.models import Student, CoachingSession, SessionVideo, CRMStudentLink
+        from app.routers import auth as owner, swing_analysis_workspace, videos
+        from app.models import SwingAnalysis
+        from datetime import timedelta
         Base.metadata.create_all(engine)
         now = [time.time()]
         app = FastAPI()
         app.add_middleware(GolfOwnerAuthMiddleware)
         p.install(app, lambda: now[0])
+        app.include_router(swing_analysis_workspace.router)
+        app.include_router(videos.router)
         if not live:
             storage._client = Mock()
             storage.save_file = lambda name, path, mime: objects.update({name:path.read_bytes()})
@@ -58,6 +63,40 @@ def run(live=False, bridge=False):
                     assert db.get(CoachingSession,row.session_id).student_id==row.student_id
                     assert db.get(CRMStudentLink,1).student_id==row.student_id
                     assert storage.read_bytes(row.stored_filename)==video
+                analyses=db.query(SwingAnalysis).all()
+                assert len(analyses)==len({a.original_video_id for a in analyses})==4
+                ref=db.query(p.IntakeLesson).filter_by(submitted=True).one().id
+                route="/swing-analysis/"+analyses[0].id+"/coaching"
+                assert c.get(route).status_code==401 and c.get("/coach/intake").status_code==401
+                assert c.post("/coach/intake/"+ref+"/under_review").status_code==401
+                login=secrets.token_hex(32)
+                db.add(owner.GolfSession(token_hash=owner.digest(login),owner_email=owner.owner_email(),
+                                           expires_at=owner.now_utc()+timedelta(minutes=5)))
+                db.commit()
+                coach=TestClient(app,base_url=p.ORIGIN,headers={"origin":p.ORIGIN},follow_redirects=False)
+                coach.cookies.set(owner.SESSION_COOKIE,login)
+                queue=coach.get("/coach/intake")
+                assert queue.status_code==200 and "Video Received" in queue.text and "Open swing analysis" in queue.text
+                stage_url="/coach/intake/"+ref+"/"
+                assert coach.post(stage_url+"completed").status_code==409
+                assert coach.post(stage_url+"under_review",headers={"origin":"https://example.org"}).status_code==403
+                assert coach.post(stage_url+"under_review").status_code==303
+                assert "Under Review" in coach.get("/coach/intake").text
+                page=coach.get(route)
+                assert page.status_code==200 and page.text.count("data-video-player")==4
+                assert "data-video-timeline" in page.text and "0.25×" in page.text and "data-video-speed" in page.text
+                for row in rows:
+                    url="/sessions/"+row.session_id+"/videos/"+row.id
+                    assert url+"/stream" in page.text
+                    assert c.get(url+"/stream").status_code==401
+                    assert coach.post(url+"/delete").status_code==409
+                    if live:
+                        response=coach.get(url+"/stream",headers={"Range":"bytes=0-31"})
+                        assert response.status_code==206 and response.content==video[:32]
+                assert coach.post(stage_url+"completed").status_code==303
+                assert "Completed" in coach.get("/coach/intake").text
+                assert coach.post(stage_url+"under_review").status_code==409
+                assert call("lesson-status",{"lesson_id":ref})["stage"]=="completed"
             return {"ok":True}
         try:
             if bridge:
@@ -73,6 +112,7 @@ def run(live=False, bridge=False):
             assert c.get("/learn/upload").status_code==200
             a=call("lessons",payload)
             assert call("lessons",payload)==a
+            assert call("lesson-status",payload)["stage"]=="awaiting_video"
             submit(a)
             assert call("lesson-status",payload)["submitted"]
             payload["lesson_id"]=str(uuid.uuid4())

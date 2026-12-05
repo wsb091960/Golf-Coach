@@ -138,6 +138,42 @@
             </div>
         </header>
 
+{% if guest_videos and not is_preview %}
+<section aria-label="Submitted lesson videos" style="background:white;padding:1rem;border-radius:12px;margin:1rem 0">
+<a href="/coach/intake">Incoming lessons</a>
+<h2>Student swing videos</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1rem">
+{% for video, analysis_id, slot in guest_videos %}
+<article data-video-player>
+<h3>{{ video.camera_view }} · {{ slot }} {% if analysis.id == analysis_id %} · Current analysis{% else %}<a href="/swing-analysis/{{ analysis_id }}/coaching">Analyze</a>{% endif %}</h3>
+<video style="width:100%;max-height:340px;background:#121b19" class="lesson-video" controls preload="metadata" playsinline
+                               src="/sessions/{{ analysis.session_id }}/videos/{{ video.id }}/stream"
+                               aria-label="{{ video.title or 'Swing video' }}"></video>
+                        <div class="video-review-controls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center" role="group" aria-label="Video review controls">
+                            <button type="button" data-video-seek="-5" aria-label="Back 5 seconds">−5s</button>
+                            <button type="button" data-video-play aria-label="Play or pause video">Play / Pause</button>
+                            <button type="button" data-video-seek="5" aria-label="Forward 5 seconds">+5s</button>
+                            <label>Speed
+                                <select data-video-speed aria-label="Playback speed">
+                                    <option value="0.25">0.25×</option>
+                                    <option value="0.5">0.5×</option>
+                                    <option value="0.75">0.75×</option>
+                                    <option value="1" selected>1×</option>
+                                </select>
+                            </label>
+                            <label class="video-timeline-label">Timeline
+                                <input type="range" min="0" max="1000" value="0" step="1" data-video-timeline disabled aria-label="Scrub video timeline">
+                            </label>
+                            <span class="video-time-readout" data-video-time aria-live="off">0:00 / 0:00</span>
+                            <button type="button" data-video-fullscreen>Full screen</button>
+                        </div>
+                        
+</article>
+{% endfor %}
+</div>
+</section>
+<script defer src="/static/js/session_video_playback.js?v=04E1"></script>
+{% endif %}
         <div class="analysis-workflow-shell" id="analysis-workflow">
             <div class="analysis-workflow-label">Analysis Workflow</div>
             <nav class="analysis-step-nav" aria-label="Analysis workflow">

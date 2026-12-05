@@ -318,6 +318,7 @@ def initialize_p_checkpoints(
 def create_analysis(
     db: Session,
     original_video_id: str,
+    *, commit: bool = True,
 ) -> SwingAnalysis:
     original = db.get(
         SessionVideo,
@@ -342,7 +343,10 @@ def create_analysis(
             db,
             existing,
         )
-        db.commit()
+        if commit:
+            db.commit()
+        else:
+            db.flush()
         return get_analysis(db, existing.id) or existing
 
     linked_onform = _find_linked_onform_analysis(
@@ -383,7 +387,10 @@ def create_analysis(
         analysis,
     )
 
-    db.commit()
+    if commit:
+        db.commit()
+    else:
+        db.flush()
 
     return get_analysis(db, analysis.id) or analysis
 

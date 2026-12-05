@@ -54,6 +54,9 @@ def install(app, clock=time.time):
         raise RuntimeError("Independent integration secrets required")
     Base.metadata.create_all(engine, tables=[IntakeLesson.__table__, Clip.__table__])
 
+    from .wiring import install_lifecycle, invitation_issued
+    install_lifecycle(app, DATABASE_PATH, ORIGIN)
+
     def exists(lesson):
         with SessionLocal() as db:
             row = db.get(IntakeLesson, lesson)
@@ -112,7 +115,9 @@ def install(app, clock=time.time):
             db.add(IntakeLesson(id=ref, session_id=session.id))
         db.commit()
         try:
-            return store.provision(ref, "registration")
+            invite = store.provision(ref, "registration")
+            invitation_issued(DATABASE_PATH, ref)
+            return invite
         except (ValueError, LookupError):
             raise HTTPException(409, "Invitation unavailable")
 
@@ -130,7 +135,9 @@ def install(app, clock=time.time):
         if not lesson or not row:
             raise HTTPException(404)
         access = "revoked" if row[2] else "expired" if clock() >= row[0] else "redeemed" if row[1] else "unused"
-        return dict(verified=sorted(verified(db, ref)), submitted=lesson.submitted, expires_at=row[0], access=access)
+        with closing(store.connect()) as conn:
+            stage = conn.execute("SELECT status FROM intake_lifecycle WHERE lesson=?", (ref,)).fetchone()[0]
+        return dict(stage=stage, session_id=lesson.session_id, verified=sorted(verified(db, ref)), submitted=lesson.submitted, expires_at=row[0], access=access)
 
     @app.get("/learn/upload")
     def landing():
@@ -208,6 +215,17 @@ def install(app, clock=time.time):
         lesson = db.get(IntakeLesson, ref)
         if lesson.submitted or verified(db, ref) != SLOTS:
             raise HTTPException(409, "Four verified clips required")
+        from app.swing_analysis_store import create_analysis
+        session = db.get(CoachingSession, lesson.session_id)
+        clips = list(db.scalars(select(Clip).where(Clip.lesson == ref).order_by(Clip.slot)))
+        if not session or len(clips) != 4:
+            raise HTTPException(409, "Incomplete lesson")
+        for clip in clips:
+            video = db.get(SessionVideo, clip.video)
+            if (not video or video.student_id != session.student_id or
+                    video.session_id != session.id or video.source != "Student upload"):
+                raise HTTPException(409, "Review clip association")
+            create_analysis(db, video.id, commit=False)
         lesson.submitted = True
         db.commit()
         store.revoke(ref)

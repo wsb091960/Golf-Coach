@@ -743,6 +743,11 @@ def remove_session_video(
             "Video not found",
         )
 
+    import os
+    if os.getenv("GOLF_INTAKE_DEV") == "1" and row.source == "Student upload":
+        from app.intake.portal import Clip
+        if db.query(Clip).filter(Clip.video == video_id).first():
+            raise HTTPException(409, "Video belongs to an intake lesson")
     has_linked_analysis_video = db.query(SessionVideo.id).filter(
         SessionVideo.parent_video_id == str(video_id)
     ).first() is not None

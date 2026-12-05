@@ -146,12 +146,26 @@ def _workspace_context(db: Session, analysis_id: str) -> dict[str, Any]:
             select(SessionVideo)
             .where(
                 SessionVideo.session_id == analysis.session_id,
+                SessionVideo.student_id == analysis.student_id,
                 SessionVideo.video_type == "original_swing",
                 SessionVideo.source != OBSERVATION_ONLY_SOURCE,
             )
             .order_by(SessionVideo.created_at.desc())
         ).all()
     )
+    guest_videos = []
+    if os.getenv("GOLF_INTAKE_DEV") == "1":
+        from app.intake.portal import Clip, IntakeLesson
+        guest_videos = db.execute(
+            select(SessionVideo, SwingAnalysis.id, Clip.slot)
+            .join(Clip, Clip.video == SessionVideo.id)
+            .join(IntakeLesson, IntakeLesson.id == Clip.lesson)
+            .join(SwingAnalysis, SwingAnalysis.original_video_id == SessionVideo.id)
+            .where(IntakeLesson.submitted.is_(True), IntakeLesson.session_id == analysis.session_id,
+                   SessionVideo.session_id == analysis.session_id, SessionVideo.student_id == analysis.student_id,
+                   SwingAnalysis.session_id == analysis.session_id, SwingAnalysis.student_id == analysis.student_id)
+            .order_by(Clip.slot)
+        ).all()
     observation_only = bool(
         analysis.original_video
         and analysis.original_video.source == OBSERVATION_ONLY_SOURCE
@@ -165,6 +179,7 @@ def _workspace_context(db: Session, analysis_id: str) -> dict[str, Any]:
         "primary_goal": primary_goal,
         "is_observation_only": observation_only,
         "available_original_videos": available_original_videos,
+        "guest_videos": guest_videos,
     }
 
 

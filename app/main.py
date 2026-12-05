@@ -111,5 +111,5 @@ if (os.getenv("RENDER_SERVICE_NAME") == "golf-coach-pr31-r2-dev"
     import subprocess, sys
     result = subprocess.run([sys.executable, "-m", "scripts.intake_acceptance", "--live"],
                             capture_output=True, timeout=180)
-    print("05A private R2 acceptance:", "PASS (four byte comparisons, scope, expiry, submission, cleanup)"
+    print("05B private R2 acceptance:", "PASS (four byte comparisons, scope, expiry, workspace, lifecycle, HTTP 206, cleanup)"
           if result.returncode == 0 and b"Live R2: True" in result.stdout else "FAILED", flush=True)

@@ -98,3 +98,18 @@ app.include_router(crm_sync_router.router)
 # Stateless, metric-only MCP endpoint used by the standalone simulator.
 # It has no connection to the student/session or CRM data workflows.
 app.mount("/mcp", simulator_mcp_http_app, name="simulator_mcp")
+
+import os
+if os.getenv("GOLF_INTAKE_DEV") == "1":
+    from app.intake.portal import install
+    install(app)
+
+# Explicit one-commit development probe. No public diagnostic endpoint.
+if (os.getenv("RENDER_SERVICE_NAME") == "golf-coach-pr31-r2-dev"
+        and os.getenv("RENDER_GIT_COMMIT")
+        and os.getenv("GOLF_INTAKE_PROBE_SHA") == os.getenv("RENDER_GIT_COMMIT")):
+    import subprocess, sys
+    result = subprocess.run([sys.executable, "-m", "scripts.intake_acceptance", "--live"],
+                            capture_output=True, timeout=180)
+    print("05A private R2 acceptance:", "PASS (four byte comparisons, scope, expiry, submission, cleanup)"
+          if result.returncode == 0 and b"Live R2: True" in result.stdout else "FAILED", flush=True)

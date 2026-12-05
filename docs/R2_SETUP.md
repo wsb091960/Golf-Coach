@@ -50,26 +50,32 @@ development origin `https://golf-coach-pr31-r2-dev.onrender.com`: allow `PUT`
 only, `content-type` only, expose `ETag`, and use a 300-second preflight cache.
 Do not add production origins. Never use `*` or enable public bucket access.
 
-## 04C development acceptance
+## 04C/04D development acceptance
 
-The one-shot diagnostic runner is `diagnostic.py`. It refuses to run unless
+The one-run diagnostic runner is `diagnostic.py`. It refuses to run unless
 `RENDER_SERVICE_NAME=golf-coach-pr31-r2-dev`,
 `RENDER_EXTERNAL_HOSTNAME=golf-coach-pr31-r2-dev.onrender.com`,
 `R2_BUCKET=wsbco-golf-videos`, `MEDIA_STORAGE_BACKEND=r2`, and
 `R2_DIAGNOSTIC_ENABLED=1` all match. It writes and verifies only a synthetic
-multipart object under `diagnostics/golf-coach-pr31/`, then deletes and confirms
-that object. Test its control flow with `python -m pytest -q
+multipart object under `diagnostics/golf-coach-pr31/`. Before and after the
+attempt it lists and cleans pending uploads and objects under that reserved
+diagnostic prefix only; it never removes any `golf-coach/` student media. Its
+JSON result includes the failing stage and sanitized provider error code/HTTP
+status, but never provider messages, credentials, or signed URLs. Test its
+control flow with `python -m pytest -q
 tests/test_media_storage.py tests/test_r2_multipart.py
-tests/test_r2_multipart_routes.py tests/test_onform_r2_flow.py` before any
-provider run.
+tests/test_r2_multipart_routes.py tests/test_onform_r2_flow.py
+tests/test_r2_diagnostic_runner.py` before any provider run.
 
-For the provider run, use one supervised deployment on the dedicated Free
-service only. Temporarily set the start command to
+For a supervised provider run, use the dedicated Free service only. Temporarily set the start command to
 `python diagnostic.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT`,
 set `R2_DIAGNOSTIC_ENABLED=1`, and confirm the runner reports success. Restore
 the normal start command and remove that flag immediately after the one run.
-Do not configure the live service or trigger a production deployment. If the
-diagnostic fails, inspect the sanitized result and do not automatically retry.
+Do not configure the live service or trigger a production deployment. A failed
+run must be inspected and corrected before a separately supervised run; never
+automatically retry. The runner first confirms cleanup of any artifacts under
+its isolated prefix before it starts a new multipart upload. Stop if that
+prefix cannot be listed or cleaned.
 This run does not verify browser CORS, anonymous access denial, video playback,
 process restart, or restore after redeploy; perform those as separate acceptance
 checks with non-student test data.

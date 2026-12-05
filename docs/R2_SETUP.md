@@ -50,6 +50,39 @@ development origin `https://golf-coach-pr31-r2-dev.onrender.com`: allow `PUT`
 only, `content-type` only, expose `ETag`, and use a 300-second preflight cache.
 Do not add production origins. Never use `*` or enable public bucket access.
 
+## 04C development acceptance
+
+The one-shot diagnostic runner is `diagnostic.py`. It refuses to run unless
+`RENDER_SERVICE_NAME=golf-coach-pr31-r2-dev`,
+`RENDER_EXTERNAL_HOSTNAME=golf-coach-pr31-r2-dev.onrender.com`,
+`R2_BUCKET=wsbco-golf-videos`, `MEDIA_STORAGE_BACKEND=r2`, and
+`R2_DIAGNOSTIC_ENABLED=1` all match. It writes and verifies only a synthetic
+multipart object under `diagnostics/golf-coach-pr31/`, then deletes and confirms
+that object. Test its control flow with `python -m pytest -q
+tests/test_media_storage.py tests/test_r2_multipart.py
+tests/test_r2_multipart_routes.py tests/test_onform_r2_flow.py` before any
+provider run.
+
+For the provider run, use one supervised deployment on the dedicated Free
+service only. Temporarily set the start command to
+`python diagnostic.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT`,
+set `R2_DIAGNOSTIC_ENABLED=1`, and confirm the runner reports success. Restore
+the normal start command and remove that flag immediately after the one run.
+Do not configure the live service or trigger a production deployment. If the
+diagnostic fails, inspect the sanitized result and do not automatically retry.
+This run does not verify browser CORS, anonymous access denial, video playback,
+process restart, or restore after redeploy; perform those as separate acceptance
+checks with non-student test data.
+
+Development Google sign-in is gated to the exact Render service ID and hostname
+by `app/services/golf_google_target.py`. Set `GOLF_GOOGLE_APP=golf_dev`,
+`GOLF_PUBLIC_URL=https://golf-coach-pr31-r2-dev.onrender.com`, and the matching
+service ID only on that Free service. The matching `golf_dev` Apps Script
+configuration belongs in a separate private deployment with a separate script
+property. Keep the existing live Apps Script deployment and production
+credentials unchanged. Browser acceptance still needs a real owner-account
+login plus wrong-account, cross-audience, replay, expiry and cross-site checks.
+
 For direct multipart uploads, persist the R2 upload ID, generated object key,
 declared size, video metadata and per-part client SHA-256 values in an
 authorized upload-session database row. Issue 15-minute part URLs only after

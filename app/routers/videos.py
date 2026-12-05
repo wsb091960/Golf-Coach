@@ -21,7 +21,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import R2MultipartUpload, SwingAnalysis
+from app.models import R2MultipartUpload, SessionVideo, SwingAnalysis
 from app.store import get_session
 from app.video_store import (
     ALLOWED_EXTENSIONS,
@@ -743,10 +743,24 @@ def remove_session_video(
             "Video not found",
         )
 
-    delete_session_video(
-        db,
-        video_id,
-    )
+    has_linked_analysis_video = db.query(SessionVideo.id).filter(
+        SessionVideo.parent_video_id == str(video_id)
+    ).first() is not None
+    has_linked_swing_analysis = db.query(SwingAnalysis.id).filter(
+        SwingAnalysis.original_video_id == str(video_id)
+    ).first() is not None
+    if has_linked_analysis_video or has_linked_swing_analysis:
+        raise HTTPException(
+            409,
+            "Delete linked analysis videos and swing analyses before deleting this original video",
+        )
+
+    try:
+        delete_session_video(db, video_id)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(503, "Video deletion could not be completed safely") from exc
 
     return RedirectResponse(
         f"/sessions/{session_id}",

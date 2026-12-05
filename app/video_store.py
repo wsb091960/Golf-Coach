@@ -178,11 +178,18 @@ def delete_session_video(
     if row is None:
         return False
 
-    db.delete(row)
-    db.commit()
-
+    # Remove and confirm the private object before dropping the database
+    # reference. If storage is unavailable, the lesson keeps its video entry
+    # so cleanup can be retried without losing the media provenance.
     if row.stored_filename:
         VIDEO_STORAGE.delete(row.stored_filename)
+
+    db.delete(row)
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
     return True
 

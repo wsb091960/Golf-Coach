@@ -151,7 +151,17 @@ class MediaStore:
     def delete(self, name: str):
         path = self.local_path(name)
         if r2_enabled() or name.startswith('r2__'):
-            self.client.delete_object(Bucket=self.bucket, Key=self.key(name))
+            try:
+                self.client.delete_object(Bucket=self.bucket, Key=self.key(name))
+                # Keep the database record until the private object is confirmed
+                # absent. S3-compatible delete calls can return successfully
+                # while a proxy/provider failure prevents cleanup.
+                self.client.head_object(Bucket=self.bucket, Key=self.key(name))
+            except Exception as exc:
+                if not _not_found(exc):
+                    raise HTTPException(503, 'Media cleanup could not be confirmed') from exc
+            else:
+                raise HTTPException(503, 'Media cleanup could not be confirmed')
         path.unlink(missing_ok=True)
 
     def response(self, request: Request, name: str, content_type: str | None = None,
@@ -177,7 +187,7 @@ class MediaStore:
         status = 200
         headers = {'Accept-Ranges': 'bytes', 'Cache-Control': 'private, no-store'}
         if range_value:
-            match = re.fullmatch(r'bytes=(\d*)-(\d*)', range_value)
+            match = re.fullmatch(r'bytes=(\d*)-(\d*)', range_value) if len(range_value) <= 100 else None
             if not match or not any(match.groups()) or size == 0:
                 raise HTTPException(416, 'Invalid media range', headers={'Content-Range': f'bytes */{size}'})
             first, last = match.groups()

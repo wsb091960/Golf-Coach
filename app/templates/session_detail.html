@@ -51,6 +51,23 @@
         .session-swing-analysis-empty{margin:0;padding:12px;border-radius:9px;background:#fff;color:#687971}
         @media(max-width:620px){.session-swing-analysis-card{align-items:flex-start;flex-direction:column}.session-swing-analysis-card .button{width:100%;text-align:center}}
         @media(max-width:760px){.session-overview-header,.overview-next-step{align-items:flex-start;flex-direction:column}.overview-cards{grid-template-columns:1fr}.overview-evidence{grid-template-columns:1fr}}
+        .session-video-library{margin:18px 0;padding:18px;border:1px solid #d7e0dc;border-radius:13px;background:#f8fbf9}
+        .session-video-library .card-heading{margin-bottom:12px}
+        .session-video-library .card-heading h2{margin:4px 0;font-size:20px}
+        .session-video-library .card-heading p{margin:4px 0;color:#62736b}
+        .session-video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+        .session-video-card{min-width:0;padding:14px;border:1px solid #dbe5df;border-radius:11px;background:#fff}
+        .session-video-heading{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}
+        .session-video-heading>div{display:grid;gap:4px}.session-video-heading strong{color:#174f40}.session-video-heading span{color:#687971;font-size:12px}
+        .session-video-type{align-self:flex-start;white-space:nowrap;padding:4px 8px;border-radius:999px;background:#edf5f0;color:#174f40;font-size:11px;font-weight:700}
+        .lesson-video{display:block;width:100%;max-height:540px;background:#101714;border-radius:8px}
+        .video-review-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+        .video-review-controls button,.video-review-controls select{min-height:36px;border:1px solid #cbd8d0;border-radius:7px;background:#fff;color:#174f40;padding:6px 9px}
+        .video-review-controls label{display:flex;align-items:center;gap:6px;color:#43534c;font-size:12px;font-weight:700}
+        .video-review-controls .video-timeline-label{flex:1 1 180px}.video-timeline-label input{width:100%;accent-color:#176447}
+        .video-time-readout{font-variant-numeric:tabular-nums;color:#43534c;font-size:12px;white-space:nowrap}
+        .session-video-notes{margin:10px 0;color:#43534c;white-space:pre-wrap}.session-video-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:8px}
+        @media(max-width:520px){.session-video-heading{flex-direction:column}.video-review-controls{align-items:stretch}.video-review-controls>*{flex:1}.video-review-controls .video-timeline-label{flex-basis:100%}}
     </style>
 </head>
 
@@ -520,6 +537,62 @@
                     <p>Images uploaded here are stored with Noah’s coaching session and remain available for lesson review.</p>
                 </div>
             </div>
+
+            <section id="onform-video-links" class="session-video-library" aria-labelledby="session-video-heading">
+                <div class="card-heading">
+                    <div>
+                        <span class="section-kicker">Private session media</span>
+                        <h2 id="session-video-heading">Lesson Videos</h2>
+                        <p>Videos are available only inside your signed-in Golf Coach workspace.</p>
+                    </div>
+                </div>
+                {% if session_videos %}
+                <div class="session-video-grid">
+                    {% for video in session_videos %}
+                    <article class="session-video-card" data-video-player>
+                        <div class="session-video-heading">
+                            <div>
+                                <strong>{{ video.title or 'Swing Video' }}</strong>
+                                <span>{{ video.camera_view or 'View not specified' }}{% if video.club %} · {{ video.club }}{% endif %}{% if video.shot_number %} · Shot {{ video.shot_number }}{% endif %}</span>
+                            </div>
+                            <span class="session-video-type">{{ 'Onform analysis' if video.video_type == 'onform_analysis' else 'Original swing' }}</span>
+                        </div>
+                        <video class="lesson-video" controls preload="metadata" playsinline
+                               src="/sessions/{{ session.id }}/videos/{{ video.id }}/stream"
+                               aria-label="{{ video.title or 'Swing video' }}"></video>
+                        <div class="video-review-controls" role="group" aria-label="Video review controls">
+                            <button type="button" data-video-seek="-5" aria-label="Back 5 seconds">−5s</button>
+                            <button type="button" data-video-play aria-label="Play or pause video">Play / Pause</button>
+                            <button type="button" data-video-seek="5" aria-label="Forward 5 seconds">+5s</button>
+                            <label>Speed
+                                <select data-video-speed aria-label="Playback speed">
+                                    <option value="0.25">0.25×</option>
+                                    <option value="0.5">0.5×</option>
+                                    <option value="0.75">0.75×</option>
+                                    <option value="1" selected>1×</option>
+                                </select>
+                            </label>
+                            <label class="video-timeline-label">Timeline
+                                <input type="range" min="0" max="1000" value="0" step="1" data-video-timeline disabled aria-label="Scrub video timeline">
+                            </label>
+                            <span class="video-time-readout" data-video-time aria-live="off">0:00 / 0:00</span>
+                            <button type="button" data-video-fullscreen>Full screen</button>
+                        </div>
+                        {% if video.notes %}<p class="session-video-notes">{{ video.notes }}</p>{% endif %}
+                        <div class="session-video-actions">
+                            <a class="table-action" href="/sessions/{{ session.id }}/videos/{{ video.id }}/download">Download</a>
+                            <form method="post" action="/sessions/{{ session.id }}/videos/{{ video.id }}/delete"
+                                  onsubmit="return confirm('Permanently delete this video from this lesson?')">
+                                <button class="table-action" type="submit">Delete video</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="screenshot-empty">No videos have been added to this lesson yet.</p>
+                {% endif %}
+            </section>
 
             <form method="post" action="/sessions/{{ session.id }}/screenshots" enctype="multipart/form-data" class="screenshot-upload-form">
                 <div id="screenshot-paste-area" tabindex="0" role="button" aria-label="Paste screenshots" style="border:2px dashed #b3c9c0;border-radius:12px;padding:16px;margin:12px 0;color:#174c3e;text-align:center;cursor:text;background:#f8fbf9;">
@@ -1324,6 +1397,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 <script src="/static/js/session_performance.js?v=5.3O"></script>
+<script src="/static/js/session_video_playback.js?v=04E1"></script>
 
     <script src="/static/js/unified_workspace_tabs.js?v=5.3D"></script>
     <script src="/static/js/navigation_repair.js?v=5.3D"></script>

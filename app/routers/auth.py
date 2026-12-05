@@ -25,6 +25,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.database import Base, SessionLocal, get_db
 
+from app.services.golf_google_target import google_app
+
 router = APIRouter()
 templates = Jinja2Templates(directory='app/templates')
 SESSION_COOKIE = '__Host-golf_session'
@@ -187,7 +189,7 @@ def login(request: Request, next: str = '/dashboard', error: str = ''):
 def start_google_login(request: Request, next: str = '/dashboard', db: Session = Depends(get_db)):
     google_url = configured_login_url()
     secret = os.getenv('GOLF_GOOGLE_SIGNING_KEY', '').strip()
-    if not google_url or len(secret) < 32:
+    if not google_url or len(secret) < 32 or not google_app():
         return RedirectResponse('/login?error=unavailable', status_code=303)
     ip = request.client.host if request.client else 'unknown'
     with attempts_lock:
@@ -210,7 +212,7 @@ def start_google_login(request: Request, next: str = '/dashboard', db: Session =
     db.add(LoginChallenge(nonce_hash=digest(nonce), next_path=safe_next(next),
                           expires_at=now + timedelta(seconds=CHALLENGE_SECONDS)))
     db.commit()
-    response = RedirectResponse(google_url + '?' + urlencode({'app': 'golf', 'nonce': nonce}), status_code=303)
+    response = RedirectResponse(google_url + '?' + urlencode({'app': google_app(), 'nonce': nonce}), status_code=303)
     response.set_cookie(CHALLENGE_COOKIE, nonce, max_age=CHALLENGE_SECONDS,
                         secure=True, httponly=True, samesite='none', path='/')
     return response
@@ -219,7 +221,7 @@ def start_google_login(request: Request, next: str = '/dashboard', db: Session =
 def verified_assertion(assertion, cookie_nonce):
     """Check signature, account, audience, lifetime and browser-bound challenge."""
     secret = os.getenv('GOLF_GOOGLE_SIGNING_KEY', '').strip()
-    if len(secret) < 32 or not re.fullmatch(r'[a-f0-9]{64}', cookie_nonce):
+    if not google_app() or len(secret) < 32 or not re.fullmatch(r'[a-f0-9]{64}', cookie_nonce):
         raise ValueError('Missing sign-in configuration or browser challenge')
     if len(assertion) > 4096 or assertion.count('.') != 1:
         raise ValueError('Invalid assertion')

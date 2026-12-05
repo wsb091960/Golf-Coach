@@ -346,6 +346,24 @@ class SessionVideo(Base):
         )
 
 
+class R2MultipartUpload(Base):
+    """Durable authorization and resume state for an in-progress private R2 upload."""
+
+    __tablename__ = "r2_multipart_uploads"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    session_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("sessions.id", ondelete="CASCADE"), index=True
+    )
+    object_key: Mapped[str] = mapped_column(String(1024), nullable=False)
+    r2_upload_id: Mapped[str] = mapped_column(String(512), nullable=False)
+    expected_size: Mapped[int] = mapped_column(Integer, nullable=False)
+    original_filename: Mapped[str] = mapped_column(String(255), default="")
+    content_type: Mapped[str] = mapped_column(String(100), default="video/mp4")
+    metadata_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+    parts_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
 # ============================================================
 # PHASE 5.2.1 — SWING ANALYSIS DATA MODEL
 # ============================================================

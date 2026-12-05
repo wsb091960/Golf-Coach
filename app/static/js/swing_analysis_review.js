@@ -44,11 +44,82 @@
       uploadButton.disabled = true;
       progress("Preparing video upload…");
       try {
-        const initResponse = await fetch(`/sessions/${encodeURIComponent(sessionId)}/videos/chunked/init`, {
-          method: "POST", credentials: "same-origin",
+        const resumeKey = `golf-r2-upload:${sessionId}:${file.name}:${file.size}:${file.lastModified}`;
+        let uploadSessionId = localStorage.getItem(resumeKey) || "";
+        const initResponse = await fetch(`/sessions/${encodeURIComponent(sessionId)}/videos/multipart/init`, {
+          method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename: file.name, size: file.size, content_type: file.type || "video/mp4",
+            video_type: "original_swing", swing_analysis_id: analysisId,
+            title: file.name.replace(/\.[^.]+$/, "") || "Onform Swing Video",
+            camera_view: uploadButton.dataset.cameraView || "", club: uploadButton.dataset.club || "",
+            upload_session_id: uploadSessionId,
+          }),
         });
-        const setup = await initResponse.json();
-        if (!initResponse.ok) throw new Error(setup.detail || "Could not start the video upload.");
+        let setup = await initResponse.json();
+        if (initResponse.status === 410 && uploadSessionId) {
+          localStorage.removeItem(resumeKey);
+          uploadSessionId = "";
+          progress("Previous upload expired. Starting a new upload…");
+          const retry = await fetch(`/sessions/${encodeURIComponent(sessionId)}/videos/multipart/init`, {
+            method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ filename: file.name, size: file.size, content_type: file.type || "video/mp4",
+              video_type: "original_swing", swing_analysis_id: analysisId,
+              title: file.name.replace(/\.[^.]+$/, "") || "Onform Swing Video",
+              camera_view: uploadButton.dataset.cameraView || "", club: uploadButton.dataset.club || "" }),
+          });
+          setup = await retry.json();
+          if (!retry.ok) throw new Error(setup.detail || "Could not start the video upload.");
+        } else if (!initResponse.ok) {
+          throw new Error(setup.detail || "Could not start the video upload.");
+        }
+        if (setup.enabled) {
+          uploadSessionId = setup.upload_session_id;
+          localStorage.setItem(resumeKey, uploadSessionId);
+          const partBytes = Number(setup.part_bytes);
+          const totalParts = Math.ceil(file.size / partBytes);
+          const remoteParts = new Map((setup.parts || []).map(part => [Number(part.part_number), part]));
+          const completedParts = [];
+          for (let partNumber = 1; partNumber <= totalParts; partNumber += 1) {
+            const start = (partNumber - 1) * partBytes;
+            const blob = file.slice(start, Math.min(file.size, start + partBytes));
+            const digestBuffer = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+            const sha256 = Array.from(new Uint8Array(digestBuffer), byte => byte.toString(16).padStart(2, "0")).join("");
+            const existing = remoteParts.get(partNumber);
+            if (existing && existing.size === blob.size && existing.sha256 === sha256) {
+              completedParts.push({ part_number: partNumber, etag: existing.etag, sha256 });
+            } else {
+              const urlResponse = await fetch(`/sessions/${encodeURIComponent(sessionId)}/videos/multipart/${encodeURIComponent(uploadSessionId)}/part/${partNumber}/url`, {
+                method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ size: blob.size }),
+              });
+              const urlData = await urlResponse.json();
+              if (!urlResponse.ok) throw new Error(urlData.detail || `Could not resume video part ${partNumber}.`);
+              const partResponse = await fetch(urlData.url, { method: "PUT", headers: { "Content-Type": "application/octet-stream" }, body: blob });
+              if (!partResponse.ok) throw new Error(`Video part ${partNumber} could not be stored. Retry to resume.`);
+              const etag = partResponse.headers.get("ETag");
+              if (!etag) throw new Error("R2 did not return a part ETag; the upload can be resumed.");
+              const recordResponse = await fetch(`/sessions/${encodeURIComponent(sessionId)}/videos/multipart/${encodeURIComponent(uploadSessionId)}/part/${partNumber}/record`, {
+                method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ etag, size: blob.size, sha256 }),
+              });
+              const record = await recordResponse.json();
+              if (!recordResponse.ok) throw new Error(record.detail || `Could not save video part ${partNumber}.`);
+              completedParts.push({ part_number: partNumber, etag, sha256 });
+            }
+            progress(`Uploading Onform MP4 · ${Math.round(partNumber / totalParts * 100)}%`);
+          }
+          progress("Verifying video and attaching it to this swing review…");
+          const finalResponse = await fetch(`/sessions/${encodeURIComponent(sessionId)}/videos/multipart/${encodeURIComponent(uploadSessionId)}/complete`, {
+            method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ parts: completedParts }),
+          });
+          const result = await finalResponse.json();
+          if (!finalResponse.ok) throw new Error(result.detail || "Could not verify and attach the Onform MP4.");
+          localStorage.removeItem(resumeKey);
+          window.location.assign(result.redirect_url);
+          return;
+        }
         const chunkBytes = Number(setup.chunk_bytes) || 512 * 1024;
         const totalChunks = Math.ceil(file.size / chunkBytes);
         for (let index = 0; index < totalChunks; index += 1) {

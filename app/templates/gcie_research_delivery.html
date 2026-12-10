@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block page_styles %}<link rel="stylesheet" href="/static/css/gcie_research.css">{% endblock %}
+{% block content %}
+<main class="research-library"><header><h1>Research delivery</h1><p>Owner import fallback. Reports are archived, never automatically approved.</p></header>
+<p><a href="/gcie/research">Back to research library</a> · <a href="/gcie/research/ingestion-history">Ingestion history (JSON)</a></p>
+<section class="research-card"><h2>Import an existing report</h2><p>Paste a JSON array of up to 25 report envelopes with verified edition dates, stable event IDs, consecutive revisions, titles, Markdown and source references. Preview validates and rolls back all writes. Import explicitly commits the submitted batch. Browser form limit: 64 KiB encoded; split large batches.</p>
+<form method="post" class="research-review-form"><input type="hidden" name="csrf" value="{{ csrf }}"><label>Report JSON<textarea name="payload" required rows="12" maxlength="60000" spellcheck="false"></textarea></label><button name="operation" value="preview">Preview only</button><button name="operation" value="import">Import reports</button></form>
+{% if results is not none %}<h3>{{ 'Preview — no records saved' if preview else 'Import committed' }}</h3><ul>{% for row in results %}<li>{{ row.event_id }} — {{ row.result }}</li>{% endfor %}</ul>{% endif %}</section></main>
+{% endblock %}

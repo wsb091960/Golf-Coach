@@ -183,6 +183,12 @@ async def scheduled_ingest(request:Request,db:Session=Depends(get_db)):
 async def historical_import(request:Request,db:Session=Depends(get_db)):
     # Existing owner middleware checks origin on mutations; defend in depth.
     if request.headers.get('origin')!=ORIGIN: raise HTTPException(403,'Origin denied')
+    # Browser-host imports require a session-bound CSRF token as well as origin.
+    if getattr(request.app.state, 'gcie_research_enabled', False):
+        from .research_browser import csrf
+        token=request.headers.get('x-research-csrf','')
+        if not token.isascii() or not hmac.compare_digest(token,csrf(request)):
+            raise HTTPException(403,'CSRF denied')
     raw=await bounded_body(request)
     from starlette.concurrency import run_in_threadpool
     return await run_in_threadpool(run_transaction,db,lambda:import_history(db,parse_json(raw)))

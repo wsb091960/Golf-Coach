@@ -3,7 +3,7 @@
 {% block content %}
 <main class="research-library">
   <header><p class="research-kicker">GCIE · Research library</p><h1>{{ page_title }}</h1><p>Archived weekly reports. Research is supporting evidence, not automatically approved coaching knowledge.</p></header>
-  {% if review_csrf %}<p><a href="/gcie/research/review">Finding review queue</a></p>{% endif %}
+  {% if review_csrf %}<p><a href="/gcie/research/review">Finding review queue</a> · <a href="/gcie/research/delivery">Import reports and delivery history</a></p>{% endif %}
   <nav class="research-tabs" aria-label="Research categories">
     {% for key,label in categories.items() %}<a href="{{ base_path }}?category={{ key }}" {% if key==category %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
   </nav>

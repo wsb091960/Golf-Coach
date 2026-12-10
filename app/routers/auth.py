@@ -143,6 +143,12 @@ class GolfOwnerAuthMiddleware(BaseHTTPMiddleware):
                 if session and session.expires_at > now_utc() and session.owner_email == owner_email():
                     request.state.golf_owner = session.owner_email
         public = service_endpoint(request.url.path, request.method)
+        # Only the exact signed research delivery POST bypasses browser login.
+        if (getattr(request.app.state, 'gcie_research_enabled', False)
+                and request.method == 'POST' and request.url.path == '/gcie/research/ingest'):
+            from app.gcie.research_ingestion import enabled
+            public = enabled()
+
         if not public and not request.state.golf_owner:
             if request.method in {'GET', 'HEAD'} and 'text/html' in request.headers.get('accept', ''):
                 destination = safe_next(request.url.path + ('?' + request.url.query if request.url.query else ''))

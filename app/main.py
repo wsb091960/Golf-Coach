@@ -74,6 +74,10 @@ if GCIE_FOUNDATION_ENABLED:
     from app.gcie.research_browser import router as research_browser_router
     app.include_router(research_reader_router)
     app.include_router(research_browser_router)
+    from app.gcie.research_ingestion import router as research_ingestion_router
+    from app.gcie.research_delivery import router as research_delivery_router
+    app.include_router(research_ingestion_router)
+    app.include_router(research_delivery_router)
 
 app.include_router(ball_flight_simulator_router)
 app.include_router(importer_router)

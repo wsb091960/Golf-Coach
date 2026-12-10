@@ -50,7 +50,7 @@ def render_markdown(body):
 
 
 def source_rows(report):
-    return [dict(s, url=s['url'] if safe_https(s.get('url')) else '') for s in (report.sources or []) if isinstance(s,dict)]
+    return [dict(s, source_index=i, url=s['url'] if safe_https(s.get('url')) else '') for i,s in enumerate(report.sources or []) if isinstance(s,dict)]
 
 
 def check_category(category):
@@ -63,7 +63,12 @@ def archive_url(category, q='', page=1):
 
 
 def response(request, *, category, report=None, reports=(), q='', page=1, has_next=False, detail=False):
+    token = ''
+    if request.cookies.get('__Host-golf_session'):
+        from .research_browser import csrf
+        token = csrf(request)
     return templates.TemplateResponse(request=request,name='gcie_research.html',context={
+        'review_csrf': token,
         'page_title':LABELS[category], 'page_name':'gcie_research', 'category':category,
         'categories':LABELS, 'report':report, 'reports':reports,'q':q,'page':page,
         'detail':detail,'has_next':has_next,'base_path':BASE_PATH,

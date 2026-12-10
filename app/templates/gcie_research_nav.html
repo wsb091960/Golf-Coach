@@ -1,0 +1,3 @@
+{% if request is defined and request.app.state.gcie_research_enabled is defined and request.app.state.gcie_research_enabled and request.state.golf_owner %}
+<a class="sidebar-nav__link nav-item {% if request.url.path.startswith('/gcie/research') %}is-active active{% endif %}" href="/gcie/research" {% if request.url.path.startswith('/gcie/research') %}aria-current="page"{% endif %}><span class="sidebar-nav__icon" aria-hidden="true">▤</span><span>Research Library</span></a>
+{% endif %}

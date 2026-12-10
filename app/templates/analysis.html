@@ -102,6 +102,7 @@
                     <a class="sidebar-nav__link nav-item {% if current_path.startswith('/coach-assistant') %}is-active active{% endif %}" href="/coach-assistant" {% if current_path.startswith('/coach-assistant') %}aria-current="page"{% endif %}>
                         <span class="sidebar-nav__icon" aria-hidden="true">✦</span><span>Coaching Assistant</span>
                     </a>
+                    {% include "gcie_research_nav.html" %}
                     <a class="sidebar-nav__link nav-item {% if 'gapping' in current_path %}is-active active{% endif %}" href="/gapping" {% if 'gapping' in current_path %}aria-current="page"{% endif %}>
                         <span class="sidebar-nav__icon" aria-hidden="true">↔</span><span>Gapping</span>
                     </a>

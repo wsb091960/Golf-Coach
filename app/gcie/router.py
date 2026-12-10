@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
-from app.database import get_db
+from app.database import get_db, GCIE_FOUNDATION_ENABLED
 from app.models import CoachingSession
 from app.gcie.models import CoachingCase, KnowledgeEntry, KnowledgeSource
 from app.gcie.retrieval import retrieve_approved_knowledge
@@ -154,6 +154,9 @@ def review_knowledge_source(
     source_id: str, decision: str = Form(...), review_notes: str = Form(""),
     db: Session = Depends(get_db)
 ):
+    if GCIE_FOUNDATION_ENABLED:
+        from app.gcie.research_browser import guard_legacy_research_source
+        guard_legacy_research_source(db, source_id)
     source = db.get(KnowledgeSource, source_id)
     if source is None:
         raise HTTPException(404, "Knowledge source not found")
@@ -174,6 +177,9 @@ def add_knowledge_entry(
     evidence_quality: str = Form("unrated"), tags: str = Form(""),
     db: Session = Depends(get_db)
 ):
+    if GCIE_FOUNDATION_ENABLED:
+        from app.gcie.research_browser import guard_legacy_research_source
+        guard_legacy_research_source(db, source_id)
     source = db.get(KnowledgeSource, source_id)
     if source is None:
         raise HTTPException(422, "Select a saved source record.")
@@ -198,6 +204,9 @@ def add_knowledge_entry(
 
 @router.post("/knowledge/entries/{entry_id}/approve")
 def approve_knowledge_entry(entry_id: str, db: Session = Depends(get_db)):
+    if GCIE_FOUNDATION_ENABLED:
+        from app.gcie.research_browser import guard_legacy_research_entry
+        guard_legacy_research_entry(db, entry_id)
     entry = db.get(KnowledgeEntry, entry_id)
     if entry is None:
         raise HTTPException(404, "Knowledge entry not found")

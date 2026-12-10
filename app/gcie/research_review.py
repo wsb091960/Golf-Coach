@@ -105,7 +105,7 @@ def decide(db:Session,finding_id,decision,notes,*,actor):
     begin_write(db); row=db.get(ResearchFinding,finding_id)
     if not row: raise ReviewMissing('Finding not found')
     if row.status!='pending':
-        if row.status==decision and row.review_notes==notes and row.reviewed_by==actor: return row
+        if row.status==decision and (row.review_notes==notes or (row.review_notes.startswith('Correction of ') and row.review_notes.endswith('\nDecision: '+notes))) and row.reviewed_by==actor: return row
         raise ReviewConflict('Reviewed finding is immutable; reconcile explicitly')
     if decision=='approved':
         source=db.get(KnowledgeSource,row.source_id)
@@ -115,11 +115,11 @@ def decide(db:Session,finding_id,decision,notes,*,actor):
             raise ReviewConflict('Source provenance changed; reconcile first')
         if row.evidence_quality=='unrated': raise ReviewInvalid('Rate evidence before approval')
         body=(f'Research finding: {row.finding}\nEvidence strength: {row.evidence_quality}\nLimitations: {row.limitations}\nPractical coaching implications: {row.coaching_implications}\nSupporting research only; PGA teaching framework governs.')
-        existing=list(db.scalars(select(KnowledgeEntry).where(KnowledgeEntry.source_id==source.id,KnowledgeEntry.knowledge_text==body)))
+        existing=list(db.scalars(select(KnowledgeEntry).where(KnowledgeEntry.source_id==source.id,KnowledgeEntry.knowledge_text==body,KnowledgeEntry.status!='rejected')))
         if existing: raise ReviewConflict('Equivalent LKM entry exists; reconcile rather than duplicate')
         entry=KnowledgeEntry(source_id=source.id,title=row.title,category=row.category,teaching_level='supporting',knowledge_text=body,tags=['research'],evidence_quality='research',status='approved',reviewed_by=actor,reviewed_at=now())
         db.add(entry); db.flush(); row.entry_id=entry.id
-    row.status=decision; row.review_notes=notes; row.reviewed_by=actor; row.reviewed_at=now(); db.flush()
+    row.status=decision; row.review_notes=(row.review_notes+'\nDecision: '+notes if row.review_notes.startswith('Correction of ') else notes); row.reviewed_by=actor; row.reviewed_at=now(); db.flush()
     return row
 
 def serialize(db,row):

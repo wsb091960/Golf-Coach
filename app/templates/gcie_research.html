@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block page_styles %}<link rel="stylesheet" href="/static/css/gcie_research.css">{% endblock %}
+{% block content %}
+<main class="research-library">
+  <header><p class="research-kicker">GCIE · Research library</p><h1>{{ page_title }}</h1><p>Archived weekly reports. Research is supporting evidence, not automatically approved coaching knowledge.</p></header>
+  {% if review_csrf %}<p><a href="/gcie/research/review">Finding review queue</a></p>{% endif %}
+  <nav class="research-tabs" aria-label="Research categories">
+    {% for key,label in categories.items() %}<a href="{{ base_path }}?category={{ key }}" {% if key==category %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  {% if detail %}<p><a href="{{ base_path }}?category={{ category }}">← Back to archive</a></p>{% endif %}
+  {% if report %}
+  <article class="research-card">
+    <p class="research-kicker">{% if not detail %}Latest archived edition · {% endif %}<time datetime="{{ report.edition_date.isoformat() }}">{{ report.edition_date.strftime('%B %d, %Y') }}</time> · Revision {{ report.revision }}</p>
+    <h2>{{ report.title }}</h2><p class="research-meta">Origin: {{ report.origin }}</p>
+    <div class="research-body">{{ rendered_body }}</div>
+    <h3>Research sources</h3>
+    {% for source in sources %}<section class="research-source"><h4>{% if source.url %}<a href="{{ source.url }}" rel="noreferrer noopener">{{ source.title }}</a>{% else %}{{ source.title }}{% endif %}</h4>
+      {% for field,label in [('citation','Citation'),('evidence_quality','Evidence quality'),('limitations','Limitations'),('coaching_implications','Coaching implications')] %}{% if source.get(field) %}<p><strong>{{ label }}:</strong> {{ source[field] }}</p>{% endif %}{% endfor %}
+      {% if review_csrf and source.url %}<details><summary>Stage a finding for review</summary><form class="research-review-form" method="post" action="/gcie/research/review">
+      <input type="hidden" name="csrf" value="{{ review_csrf }}"><input type="hidden" name="report_id" value="{{ report.id }}"><input type="hidden" name="source_index" value="{{ source.source_index }}">
+      <label>Title<input name="title" required maxlength="255"></label><label>Finding<textarea name="finding" required maxlength="2000"></textarea></label><label>Evidence grade<select name="evidence_quality"><option>unrated</option><option>low</option><option>moderate</option><option>high</option></select></label><label>Limitations<textarea name="limitations" required maxlength="2000"></textarea></label><label>Coaching implications<textarea name="coaching_implications" required maxlength="2000"></textarea></label><button>Stage (not approve)</button></form></details>{% endif %}
+    </section>{% else %}<p>No sources recorded for this edition.</p>{% endfor %}
+  </article>
+  {% endif %}
+  {% if not detail %}
+  <section class="research-card"><h2>Report archive</h2><form method="get" action="{{ base_path }}" class="research-search"><input type="hidden" name="category" value="{{ category }}"><label for="research-q">Search titles and report text</label><div><input id="research-q" type="search" name="q" value="{{ q }}" maxlength="200"><button type="submit">Search</button></div></form>
+  {% if q %}<p><a href="{{ base_path }}?category={{ category }}">Clear search</a></p>{% endif %}
+  <ul class="research-editions">{% for item in reports %}<li><a href="{{ base_path }}/reports/{{ item.id }}">{{ item.title }}</a><span>{{ item.edition_date.isoformat() }} · Revision {{ item.revision }}</span></li>{% else %}<li>{% if q %}No matching reports.{% else %}No reports have been archived in this category yet.{% endif %}</li>{% endfor %}</ul>
+  <nav class="research-pagination" aria-label="Archive pages">{% if prev_url %}<a href="{{ prev_url }}">Previous</a>{% endif %}<span>Page {{ page }}</span>{% if next_url %}<a href="{{ next_url }}">Next</a>{% endif %}</nav></section>
+  {% endif %}
+</main>
+{% endblock %}

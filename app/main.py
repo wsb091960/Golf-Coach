@@ -67,6 +67,14 @@ app.include_router(coach_assistant_router)
 app.include_router(students_router)
 app.include_router(sessions_router)
 app.include_router(gcie_router)
+# Only a successfully verified, explicitly enabled development foundation may expose research.
+app.state.gcie_research_enabled = GCIE_FOUNDATION_ENABLED
+if GCIE_FOUNDATION_ENABLED:
+    from app.gcie.research_reader import router as research_reader_router
+    from app.gcie.research_browser import router as research_browser_router
+    app.include_router(research_reader_router)
+    app.include_router(research_browser_router)
+
 app.include_router(ball_flight_simulator_router)
 app.include_router(importer_router)
 app.include_router(analysis_router)

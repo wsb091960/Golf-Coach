@@ -11,6 +11,7 @@ from pathlib import Path
 from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from app.gcie.foundation_gate import foundation_enabled, require_dev_file, enable_sqlite_foreign_keys
 
 
 APP_DIR = Path(__file__).resolve().parent
@@ -43,11 +44,17 @@ else:
             DATABASE_PATH = Path.cwd() / DATABASE_PATH
         DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
 
+GCIE_FOUNDATION_ENABLED = foundation_enabled()
+if GCIE_FOUNDATION_ENABLED:
+    require_dev_file(DATABASE_PATH)
+
 engine_options = {"pool_pre_ping": True}
 if make_url(DATABASE_URL).get_backend_name() == "sqlite":
     engine_options["connect_args"] = {"check_same_thread": False}
 
 engine = create_engine(DATABASE_URL, **engine_options)
+if GCIE_FOUNDATION_ENABLED:
+    enable_sqlite_foreign_keys(engine)
 
 SessionLocal = sessionmaker(
     bind=engine,

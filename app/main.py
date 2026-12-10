@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from app.routers.coach_assistant import router as coach_assistant_router
 
-from app.database import Base, engine
+from app.database import Base, engine, GCIE_FOUNDATION_ENABLED
 from app.gcie import models as gcie_models
 from app.gcie import generated_models as gcie_generated_models
 from app.gcie.router import router as gcie_router
@@ -29,6 +29,12 @@ from app.mcp.simulator_server import mcp as simulator_mcp, http_app as simulator
 
 APP_DIR = Path(__file__).resolve().parent
 STATIC_DIR = APP_DIR / "static"
+
+# Explicit offline migration must already have succeeded before foundation
+# models enter the normal application metadata creation path.
+if GCIE_FOUNDATION_ENABLED:
+    from app.gcie.foundation_migration import verify_foundation
+    verify_foundation(engine)
 
 Base.metadata.create_all(bind=engine)
 

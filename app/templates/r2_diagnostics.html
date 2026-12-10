@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="workspace-shell">
+<div class="workspace-card">
+<span class="workspace-kicker">Development only · William Burton, PGA Coach</span>
+<h2>R2 Storage Diagnostics</h2>
+<p>Active backend: Cloudflare R2<br>Bucket: wsbco-golf-videos</p>
+<p>Last result: {{ report.status | default('Not run') }}<br>Last successful test (UTC): {{ report.last_success or 'Not yet recorded' }}<br>Last completed (UTC): {{ report.finished or 'Not recorded' }}</p>
+<ul>{% for key, label in checks %}<li>{{ label }} — {% if key in report.get('checks', []) %}Passed{% else %}Not confirmed{% endif %}</li>{% endfor %}</ul>
+<p>The supervised test writes about 5 MB of synthetic data, verifies it and removes only reserved diagnostic objects. No student media is accessed. Run one test at a time. Keep this page open until the result appears.</p>
+<form method="post" action="/r2-diagnostics/run"><button class="btn btn-primary" type="submit">Run R2 Diagnostics</button></form>
+<p><a href="/dashboard">Return to dashboard</a></p>
+</div></div>
+{% endblock %}

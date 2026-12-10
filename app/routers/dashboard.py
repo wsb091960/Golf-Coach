@@ -62,6 +62,11 @@ def dashboard_page(
     Render the main WSBCO Golf Coach dashboard.
     """
 
+    import os
+    r2_diagnostics_enabled = False
+    if os.getenv('RENDER_SERVICE_NAME') == 'golf-coach-pr31-r2-dev':
+        from app.routers.r2_diagnostics import enabled
+        r2_diagnostics_enabled = enabled()
     summary = build_summary(db)
     recent_sessions = build_recent_sessions(db)
     recent_students = build_recent_students(db)
@@ -80,6 +85,7 @@ def dashboard_page(
         name="dashboard.html",
         context={
             "page_title": "Dashboard",
+            "r2_diagnostics_enabled": r2_diagnostics_enabled,
             "page_heading": "Dashboard",
             "page_eyebrow": "WSBCO Golf Coach",
             "active_page": "dashboard",

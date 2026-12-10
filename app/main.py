@@ -100,6 +100,17 @@ app.include_router(crm_sync_router.router)
 app.mount("/mcp", simulator_mcp_http_app, name="simulator_mcp")
 
 import os
+if os.getenv("RENDER_SERVICE_NAME") == "golf-coach-pr31-r2-dev":
+    from app.routers.r2_diagnostics import router as r2_diagnostics_router
+    app.include_router(r2_diagnostics_router)
+    if (os.getenv('RENDER_GIT_COMMIT') and os.getenv('R2_DIAGNOSTIC_ACCEPT_SHA') == os.getenv('RENDER_GIT_COMMIT')):
+        import subprocess, sys
+        try:
+            result = subprocess.run([sys.executable, '-m', 'app.routers.r2_diagnostics'], timeout=180, check=False)
+            print('GC-R2-DIAG-01 acceptance exit:', result.returncode, flush=True)
+        except subprocess.TimeoutExpired:
+            print('GC-R2-DIAG-01 acceptance timed out; cleanup not confirmed', flush=True)
+
 if os.getenv("GOLF_INTAKE_DEV") == "1":
     from app.intake.portal import install
     install(app)

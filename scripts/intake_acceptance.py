@@ -169,8 +169,22 @@ def run(live=False, bridge=False):
             ref = str(uuid.uuid4())
             create = {"student_id":sid, "request_id":ref}
             assert c.post("/coach/video-lessons/create", data=create).status_code == 401
-            for _ in range(2):
-                assert manual.post("/coach/video-lessons/create", data=create).status_code == 303
+            # Safari can send a null Origin for a same-origin navigation.
+            for headers in (
+                {"origin": "null", "sec-fetch-site": "same-origin"},
+                {"origin": p.ORIGIN},
+            ):
+                assert manual.post("/coach/video-lessons/create", data=create, headers=headers).status_code == 303
+            for headers in (
+                {"origin": "null"},
+                {"origin": "null", "sec-fetch-site": "same-site"},
+                {"origin": "https://attacker.example", "sec-fetch-site": "same-origin"},
+            ):
+                assert manual.post("/coach/video-lessons/create", data=create, headers=headers).status_code == 403
+            assert c.post("/coach/video-lessons/create", data=create,
+                          headers={"origin": "null", "sec-fetch-site": "same-origin"}).status_code == 401
+            assert c.post("/learn/upload-access/redeem", json={"token": "invalid"},
+                          headers={"origin": "null", "sec-fetch-site": "same-origin"}).status_code == 403
             url = f"/coach/video-lessons/{ref}/invitation"
             form = {"action":"generate","request_id":str(uuid.uuid4())}
             import re

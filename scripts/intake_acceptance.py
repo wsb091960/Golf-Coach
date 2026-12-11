@@ -168,6 +168,26 @@ def run(live=False, bridge=False):
                                 assert coach.get(url.replace(analyses[0].id,analyses[1].id,1)).status_code==404
                         other_review=review_url.replace(analyses[0].id,analyses[1].id,1)
                         assert coach.post(other_review,data={"action":"approve","source":next(iter(expected))}).status_code==404
+                        # Exercise GCIE-generated drafts through the actual review endpoint.
+                        for digest,(position,data,fields,measurement) in expected.items():
+                            generated={**measurement,"pattern":"push-draw","handedness":"right","club":"driver"}
+                            assert coach.post(review_url,data={**generated,"pattern":"invalid"}).status_code==422
+                            assert coach.post(review_url,data={**generated,"basis":"invalid"}).status_code==422
+                            assert coach.post(review_url,data=generated).status_code==303
+                            with SessionLocal() as db:
+                                records=json.loads(db.get(SwingAnalysis,analyses[0].id).extra_metrics_json)["lesson_onform_evidence"]
+                                review=next(row for row in records if row["sha256"]==digest)["reviews"][-1]
+                                plan=review["gcie_draft"]
+                                assert not review["approved"]
+                                assert digest in plan and f"Swing position: {position};" in plan
+                                assert "measurement basis: "+measurement["basis"] in plan
+                                assert "PGA teaching framework" in plan and "fourteen principles" in plan
+                                assert "PROVISIONAL / UNVERIFIED" in plan and "NOT measurements" in plan
+                            assert coach.post(review_url,data={"action":"approve","source":digest}).status_code==303
+                            with SessionLocal() as db:
+                                records=json.loads(db.get(SwingAnalysis,analyses[0].id).extra_metrics_json)["lesson_onform_evidence"]
+                                assert next(row for row in records if row["sha256"]==digest)["reviews"][-1]["approved"]
+
 
                 for row in rows:
                     url="/sessions/"+row.session_id+"/videos/"+row.id

@@ -114,6 +114,8 @@ if os.getenv("RENDER_SERVICE_NAME") == "golf-coach-pr31-r2-dev":
 if os.getenv("GOLF_INTAKE_DEV") == "1":
     from app.intake.portal import install
     install(app)
+    from scripts.ipad_demo import install as install_ipad_demo
+    install_ipad_demo()
 
 # Explicit one-commit development probe. No public diagnostic endpoint.
 if (os.getenv("RENDER_SERVICE_NAME") == "golf-coach-pr31-r2-dev"

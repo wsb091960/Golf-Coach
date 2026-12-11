@@ -157,7 +157,7 @@ class GolfOwnerAuthMiddleware(BaseHTTPMiddleware):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'DENY'
         response.headers['Content-Security-Policy'] = "frame-ancestors 'none'"
-        response.headers['Referrer-Policy'] = 'no-referrer'
+        response.headers['Referrer-Policy'] = 'same-origin' if request.state.golf_owner else 'no-referrer'
         if not request.url.path.startswith('/static/'):
             response.headers['Cache-Control'] = 'no-store'
         return response

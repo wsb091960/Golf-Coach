@@ -47,5 +47,10 @@ def articulated_body(position: str, adjustment: Adjustment):
     from .biomechanics import body_frame
     f=next(f for f in adjusted_frames(position, adjustment) if f.name==position)
     points=body_frame([f.shift,0,.87],f.turn,f.bend,f.side,f.pelvis)
+    spine=points["shoulder"]-points["hip"]
+    axis=spine/np.linalg.norm(spine)
     return {"position":position,"torso_turn":f.turn,"pelvis_turn":f.pelvis,
+            "forward_bend":f.bend,"side_bend":f.side,
+            "spine_axis":axis.tolist(),
+            "spine_inclination":float(np.degrees(np.arccos(np.clip(axis[2],-1,1)))),
             "rotation_separation":f.turn-f.pelvis,"points":points}

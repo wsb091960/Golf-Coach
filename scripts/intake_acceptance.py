@@ -100,6 +100,18 @@ def run(live=False, bridge=False):
                             attrs["position"] = position
                             reply = coach.post(evidence_url,files=files,data=attrs)
                             assert reply.status_code == 303, reply.text
+                        import hashlib
+                        key = hashlib.sha256(image).hexdigest()
+                        review_url=evidence_url.replace("lesson-evidence","lesson-review")
+                        form={"action":"approve","source":key}
+                        assert coach.post(review_url,data=form).status_code==409
+                        draft={**form,"action":"draft","observation":"Lead wrist visible","problem":"Check start line","drill":"Start-line gate","raw":"−11","basis":"estimated","units":"degrees"}
+                        assert c.post(review_url,data=draft).status_code==401
+                        for _ in range(2):
+                            assert coach.post(review_url,data=draft).status_code==303
+                        assert "Approved lesson report" not in coach.get(route).text
+                        assert coach.post(review_url,data=form).status_code==303
+                        assert "Approved lesson report" in coach.get(route).text
                         assert len(media)==1
                         saved = next(iter(media))
                         private_url=evidence_url.replace("lesson-evidence","onform-screenshot/")+saved

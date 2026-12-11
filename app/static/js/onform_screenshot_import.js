@@ -443,6 +443,27 @@
     return result?.data?.text || "";
   }
 
+  const evidenceForm = document.getElementById("lesson-evidence");
+  if (evidenceForm) {
+    const input = evidenceForm.elements.screenshot;
+    const output = evidenceForm.elements.ocr_text;
+    const feedback = evidenceForm.querySelector("[data-ocr-status]");
+    input.addEventListener("change", () => { output.value = ""; feedback.textContent = ""; });
+    evidenceForm.querySelector("[data-evidence-ocr]").addEventListener("click", async () => {
+      const file = input.files[0];
+      if (!file) { feedback.textContent = "Choose a screenshot first."; return; }
+      feedback.textContent = "Reading screenshot…";
+      try {
+        const text = await readSequenceScreenshot(file);
+        if (input.files[0] !== file) return;
+        output.value = text.slice(0, 12000);
+        feedback.textContent = text ? "Verify the reading against the original." : "No text available.";
+      } catch {
+        feedback.textContent = "Text extraction unavailable. You can still save the screenshot.";
+      }
+    });
+  }
+
   function updateCoachingGoalRead() {
     const get = (key) => {
       const el = root.querySelector(`[data-onform-metric="${key}"]`);

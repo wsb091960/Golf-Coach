@@ -1471,7 +1471,7 @@ async def onform_screenshot_import(
 @router.post("/{analysis_id}/workspace/lesson-evidence")
 async def save_lesson_evidence(
     analysis_id: str, request: Request, screenshot: UploadFile = File(...),
-    kind: str = Form(...), position: str = Form(""), seconds: float | None = Form(None),
+    kind: str = Form(...), ocr_text: str = Form("", max_length=12000), position: str = Form(""), seconds: float | None = Form(None),
     db: Session = Depends(get_db),
 ):
     from app.intake.portal import Clip, IntakeLesson, OnformConsent
@@ -1511,10 +1511,13 @@ async def save_lesson_evidence(
         created = _store_onform_image_bytes(data, filename=screenshot.filename or "screenshot",
             content_type=screenshot.content_type or "", session_id=analysis.session_id,
             analysis_id=analysis.id, label=kind)
-        item = {**created, "lesson_id":ref, "video_id":video.id, "analysis_id":analysis.id,
+        item = {**created, "ocr_text":ocr_text, "lesson_id":ref, "video_id":video.id, "analysis_id":analysis.id,
                 "student_id":analysis.student_id, "session_id":analysis.session_id, "view":video.camera_view}
         evidence.append(item)
-    item.update(kind=kind, position=position or None, seconds=seconds)
+    metadata = dict(kind=kind, position=position or None, seconds=seconds)
+    if item.get("reviews") and any(item.get(k) != v for k,v in metadata.items()):
+        item["reviews"][-1]["approved"] = False
+    item.update(metadata)
     analysis.extra_metrics_json = json.dumps(extra)
     try:
         db.commit()
@@ -1523,6 +1526,52 @@ async def save_lesson_evidence(
         if created:
             ONFORM_STORAGE.delete(created["stored_filename"])
         raise
+    return RedirectResponse(f"/swing-analysis/{analysis.id}/coaching#lesson-evidence", status_code=303)
+
+
+@router.post("/{analysis_id}/workspace/lesson-review")
+def review_lesson_evidence(
+    request: Request, analysis_id: str, source: str = Form(...), action: str = Form(...),
+    observation: str = Form(""), problem: str = Form(""), drill: str = Form(""),
+    raw: str = Form(""), units: str = Form(""), corrected: str = Form(""),
+    pattern: str = Form(""), handedness: str = Form(""), club: str = Form(""),
+    confidence: str = Form("unknown"), basis: str = Form("unknown"), db: Session = Depends(get_db),
+):
+    from app.intake.provision import ORIGIN
+    if not getattr(request.state, "golf_owner", None) or request.headers.get("origin") != ORIGIN:
+        raise HTTPException(403, "Coach authorization required")
+    db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+    analysis = get_analysis(db, analysis_id)
+    if analysis is None:
+        raise HTTPException(404)
+    extra = json.loads(analysis.extra_metrics_json or "{}")
+    item = next((entry for entry in extra.get("lesson_onform_evidence", [])
+                 if entry["sha256"] == source and entry["student_id"] == analysis.student_id
+                 and entry["video_id"] == analysis.original_video_id and entry["session_id"] == analysis.session_id), None)
+    if not item:
+        raise HTTPException(404, "Source screenshot unavailable")
+    reviews = item.setdefault("reviews", [])
+    if action == "approve":
+        if not reviews or not all(reviews[-1].get(field) for field in ("observation","problem","drill")):
+            raise HTTPException(409, "Review the observation, swing problem and drill before approval")
+        reviews[-1]["approved"] = True
+    elif action == "draft":
+        if basis not in {"measured","estimated","unknown"} or confidence not in {"high","medium","low","unknown"}:
+            raise HTTPException(422, "Invalid measurement provenance")
+        draft = dict(raw=raw, units=units, corrected=corrected, basis=basis, confidence=confidence,
+                     observation=observation, problem=problem, drill=drill, approved=False)
+        if pattern:
+            from app.gcie.lesson_generator import PATTERNS, generate
+            if pattern not in PATTERNS or handedness not in {"left","right"} or not club.strip():
+                raise HTTPException(422, "Select observed flight, handedness and club for a GCIE draft")
+            draft.update(pattern=pattern, handedness=handedness, club=club,
+                         gcie_draft=generate(pattern, handedness, club, observation))
+        if not reviews or {k:v for k,v in reviews[-1].items() if k != "approved"} != {k:v for k,v in draft.items() if k != "approved"}:
+            reviews.append(draft)
+    else:
+        raise HTTPException(422, "Invalid review action")
+    analysis.extra_metrics_json = json.dumps(extra)
+    db.commit()
     return RedirectResponse(f"/swing-analysis/{analysis.id}/coaching#lesson-evidence", status_code=303)
 
 

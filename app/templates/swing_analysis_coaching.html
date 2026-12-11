@@ -153,8 +153,29 @@
 <label>Evidence <select name="kind"><option value="overlay">Visual overlay</option><option value="numerical">Numerical measurements</option></select></label>
 <label>Position <select name="position"><option value="">Unknown</option>{% for n in range(1,11) %}<option>P{{ n }}</option>{% endfor %}</select></label>
 <label>Video time in seconds <input name="seconds" type="number" min="0" step="any"></label>
-<button>Save screenshot</button></form>
-{% for item in lesson_evidence %}<p><a href="/swing-analysis/{{ analysis_id }}/workspace/onform-screenshot/{{ item.stored_filename }}">{{ item.original_filename }}</a> · {{ item.kind }} · {{ item.position or 'Position unknown' }}{% if item.seconds is not none %} · {{ item.seconds }} s{% endif %}</p>{% endfor %}
+<button type="button" data-evidence-ocr>Read screenshot text</button><label>Extracted text <textarea name="ocr_text" readonly maxlength="12000"></textarea></label>
+<span role="status" data-ocr-status></span><button>Save screenshot</button></form>
+{% for item in lesson_evidence %}<p><a href="/swing-analysis/{{ analysis_id }}/workspace/onform-screenshot/{{ item.stored_filename }}">{{ item.original_filename }}</a> · {{ item.kind }} · {{ item.position or 'Position unknown' }}{% if item.seconds is not none %} · {{ item.seconds }} s{% endif %}</p>
+{% set review = item.reviews|last if item.reviews else {} %}
+<form method="post" action="/swing-analysis/{{ analysis_id }}/workspace/lesson-review">
+<input type="hidden" name="source" value="{{ item.sha256 }}">
+<p>Review PGA setup preferences, six laws and 14 principles first. Use P1–P10, TGM and TPI to support the finding.</p>
+{% if item.ocr_text %}<details><summary>Original OCR text</summary><pre>{{ item.ocr_text }}</pre></details>{% endif %}
+<label>Source reading (include sign) <input name="raw" value="{{ review.raw }}"></label>
+<label>Units <input name="units" value="{{ review.units }}"></label>
+<label>Coach correction <input name="corrected" value="{{ review.corrected }}"></label>
+<label>Measurement <select name="basis">{% for option in ['unknown','measured','estimated'] %}<option {% if review.basis==option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+<label>Confidence <select name="confidence">{% for option in ['unknown','low','medium','high'] %}<option {% if review.confidence==option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+<label>Visual observation <textarea name="observation">{{ review.observation }}</textarea></label>
+<label>Swing problem <textarea name="problem">{{ review.problem }}</textarea></label>
+<label>Drill and pass/fail test <textarea name="drill">{{ review.drill }}</textarea></label>
+<label>Observed flight for optional GCIE draft <select name="pattern"><option value="">Unknown</option>{% for p in ['pull-hook','pull','pull-fade','draw','straight','fade','push-draw','push','push-slice'] %}<option {% if review.pattern==p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
+<label>Handedness <select name="handedness"><option value="">Unknown</option>{% for h in ['left','right'] %}<option {% if review.handedness==h %}selected{% endif %}>{{ h }}</option>{% endfor %}</select></label><label>Club <input name="club" value="{{ review.club }}"></label>
+{% if review.gcie_draft %}<details><summary>GCIE coaching draft for review</summary><pre>{{ review.gcie_draft }}</pre></details>{% endif %}
+<button name="action" value="draft">Save review</button></form>
+{% if review and not review.approved %}<form method="post" action="/swing-analysis/{{ analysis_id }}/workspace/lesson-review"><input type="hidden" name="source" value="{{ item.sha256 }}"><button name="action" value="approve">Approve saved findings and drill</button></form>{% endif %}
+{% if review.approved %}<section><h3>Approved lesson report</h3><p>{{ review.observation }}</p><p>{{ review.problem }}</p><p>{{ review.drill }}</p><small>Source: {{ item.original_filename }} · {{ item.view }} · {{ item.position or 'Position unknown' }}</small></section>{% endif %}
+{% endfor %}
 {% endif %}
 <video style="width:100%;max-height:340px;background:#121b19" class="lesson-video" controls preload="metadata" playsinline
                                src="/sessions/{{ analysis.session_id }}/videos/{{ video.id }}/stream"

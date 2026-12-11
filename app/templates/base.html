@@ -127,6 +127,7 @@
                         <span class="sidebar-nav__icon" aria-hidden="true">◇</span><span>D-Plane Lab</span>
                     </a>
                     <a class="sidebar-nav__link nav-item {% if current_path.startswith('/swing-geometry-lab') %}is-active active{% endif %}" href="/swing-geometry-lab" {% if current_path.startswith('/swing-geometry-lab') %}aria-current="page"{% endif %}><span class="sidebar-nav__icon" aria-hidden="true">◈</span><span>Swing Geometry Lab</span></a>
+                    {% if request.app.state.experimental_biomechanics_enabled %}<a class="sidebar-nav__link nav-item" href="/experimental/biomechanics/">3D Biomechanics Lab (Experimental)</a>{% endif %}
                     <a class="sidebar-nav__link nav-item {% if current_path.startswith('/imports') %}is-active active{% endif %}" href="/imports/garmin" {% if current_path.startswith('/imports') %}aria-current="page"{% endif %}>
                         <span class="sidebar-nav__icon" aria-hidden="true">⇧</span><span>Garmin and Onform Import</span>
                     </a>

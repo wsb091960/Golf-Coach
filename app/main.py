@@ -130,3 +130,9 @@ if (os.getenv("RENDER_SERVICE_NAME") == "golf-coach-pr31-r2-dev"
                             capture_output=True, timeout=180)
     print("05B private R2 acceptance:", "PASS (four byte comparisons, scope, expiry, workspace, lifecycle, HTTP 206, cleanup)"
           if result.returncode == 0 and b"Live R2: True" in result.stdout else "FAILED", flush=True)
+
+# GC-SIM-02F: experimental simulator, development service only.
+app.state.experimental_biomechanics_enabled = os.getenv("RENDER_SERVICE_NAME") == "golf-coach-pr31-r2-dev"
+if app.state.experimental_biomechanics_enabled:
+    from app.experimental_biomechanics.api import router as experimental_biomechanics_router
+    app.include_router(experimental_biomechanics_router)

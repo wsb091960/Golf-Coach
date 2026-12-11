@@ -39,3 +39,13 @@ def adjusted_frames(position: str, adjustment: Adjustment):
             side=f.side+adjustment.side_bend, shift=f.shift+adjustment.sway_cm/100,
             grip=tuple(grip), shaft=tuple(shaft)))
     return tuple(result)
+
+def articulated_body(position: str, adjustment: Adjustment):
+    """Independent absolute torso/pelvis rotations in canonical coordinates.
+    Return geometry only; full limb IK and continuous motion are separate gates.
+    """
+    from .biomechanics import body_frame
+    f=next(f for f in adjusted_frames(position, adjustment) if f.name==position)
+    points=body_frame([f.shift,0,.87],f.turn,f.bend,f.side,f.pelvis)
+    return {"position":position,"torso_turn":f.turn,"pelvis_turn":f.pelvis,
+            "rotation_separation":f.turn-f.pelvis,"points":points}

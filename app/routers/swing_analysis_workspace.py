@@ -155,11 +155,12 @@ def _workspace_context(db: Session, analysis_id: str) -> dict[str, Any]:
     )
     guest_videos = []
     if os.getenv("GOLF_INTAKE_DEV") == "1":
-        from app.intake.portal import Clip, IntakeLesson
+        from app.intake.portal import Clip, IntakeLesson, OnformConsent
         guest_videos = db.execute(
-            select(SessionVideo, SwingAnalysis.id, Clip.slot)
+            select(SessionVideo, SwingAnalysis.id, Clip.slot, OnformConsent.lesson)
             .join(Clip, Clip.video == SessionVideo.id)
             .join(IntakeLesson, IntakeLesson.id == Clip.lesson)
+            .outerjoin(OnformConsent, OnformConsent.lesson == IntakeLesson.id)
             .join(SwingAnalysis, SwingAnalysis.original_video_id == SessionVideo.id)
             .where(IntakeLesson.submitted.is_(True), IntakeLesson.session_id == analysis.session_id,
                    SessionVideo.session_id == analysis.session_id, SessionVideo.student_id == analysis.student_id,

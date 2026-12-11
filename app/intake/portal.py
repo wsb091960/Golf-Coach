@@ -38,6 +38,10 @@ class Clip(Base):
     sha = Column(String(64), nullable=False)
 
 
+class OnformConsent(Base):
+    __tablename__ = "intake_onform_consent"
+    lesson = Column(String(36), ForeignKey("intake_lessons.id", ondelete="CASCADE"), primary_key=True)
+
 class Registration(CRMStudentPayload):
     lesson_id: UUID
     lesson_type: str
@@ -52,7 +56,7 @@ def install(app, clock=time.time):
     signing = os.environ["GOLF_INTAKE_SIGNING_KEY"]
     if len(key) < 32 or signing == key:
         raise RuntimeError("Independent integration secrets required")
-    Base.metadata.create_all(engine, tables=[IntakeLesson.__table__, Clip.__table__])
+    Base.metadata.create_all(engine, tables=[IntakeLesson.__table__, Clip.__table__, OnformConsent.__table__])
 
     app.state.video_intake_enabled = True
     from .wiring import install_lifecycle, invitation_issued
@@ -219,6 +223,10 @@ def install(app, clock=time.time):
         mime = request.headers.get("content-type")
         if slot not in SLOTS or mime not in {"video/mp4","video/quicktime"}:
             raise HTTPException(422, "Select an MP4 or MOV slot")
+        from urllib.parse import unquote
+        filename = Path(unquote(request.headers.get("x-clip-filename", "")).replace("\\", "/")).name
+        if len(filename) > 255 or any(ord(ch) < 32 or ord(ch) == 127 for ch in filename):
+            raise HTTPException(422, "Invalid clip filename")
         size = 0
         sha = hashlib.sha256()
         with tempfile.TemporaryDirectory() as folder:
@@ -251,7 +259,7 @@ def install(app, clock=time.time):
                         session = db.get(CoachingSession, db.get(IntakeLesson, ref).session_id)
                         db.add(SessionVideo(id=vid, session_id=session.id, student_id=session.student_id,
                             title=slot, camera_view="Face On" if slot.startswith("FO") else "Down the Line",
-                            stored_filename=name, original_filename=slot+name[-4:], content_type=mime, source="Student upload"))
+                            stored_filename=name, original_filename=filename or slot+name[-4:], content_type=mime, source="Student upload"))
                         db.flush()
                         db.add(Clip(lesson=ref, slot=slot, video=vid, sha=sha.hexdigest()))
                         db.flush()
@@ -264,7 +272,7 @@ def install(app, clock=time.time):
             return await run_in_threadpool(save)
 
     @app.post("/learn/submit")
-    def submit(ref=Depends(authorized), db=Depends(get_db)):
+    def submit(onform_consent: bool = False, ref=Depends(authorized), db=Depends(get_db)):
         db.connection().exec_driver_sql("BEGIN IMMEDIATE")
         lesson = db.get(IntakeLesson, ref)
         if lesson.submitted or verified(db, ref) != SLOTS:
@@ -280,6 +288,8 @@ def install(app, clock=time.time):
                     video.session_id != session.id or video.source != "Student upload"):
                 raise HTTPException(409, "Review clip association")
             create_analysis(db, video.id, commit=False)
+        if onform_consent:
+            db.add(OnformConsent(lesson=ref))
         lesson.submitted = True
         db.commit()
         store.revoke(ref)

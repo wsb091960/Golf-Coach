@@ -48,13 +48,13 @@ def run(live=False, bridge=False):
             assert c.post(path,json=secret).status_code==410
             assert c.post("/learn/submit").status_code==409
             def put(slot):
-                return c.post("/learn/clip?slot="+slot,content=video,headers={"Content-Type":"video/mp4"})
+                return c.post("/learn/clip?slot="+slot,content=video,headers={"Content-Type":"video/quicktime" if slot=="DTL2" else "video/mp4","X-Clip-Filename":"swing%20"+slot+(".mov" if slot=="DTL2" else ".mp4")})
             assert put("XX").status_code==422
             for slot in sorted(p.SLOTS):
                 response=put(slot)
                 assert response.status_code==200 and response.json()["duplicate"] is False, response.status_code
             assert put("FO1").json()["duplicate"] is True
-            assert c.post("/learn/submit").status_code==200
+            assert c.post("/learn/submit?onform_consent=true").status_code==200
             assert put("FO1").status_code==403
             with SessionLocal() as db:
                 lesson = db.get(p.IntakeLesson, lesson_ref) if lesson_ref else db.query(p.IntakeLesson).filter_by(submitted=True).one()
@@ -88,7 +88,9 @@ def run(live=False, bridge=False):
                 assert "data-video-timeline" in page.text and "0.25×" in page.text and "data-video-speed" in page.text
                 for row in rows:
                     url="/sessions/"+row.session_id+"/videos/"+row.id
-                    assert url+"/stream" in page.text
+                    assert url+"/stream" in page.text and url+"/download" in page.text
+                    assert c.get(url+"/download").status_code==401
+                    assert row.original_filename.startswith("swing ")
                     assert c.get(url+"/stream").status_code==401
                     assert coach.post(url+"/delete").status_code==409
                     if live:

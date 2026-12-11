@@ -143,8 +143,9 @@
 <a href="/coach/intake">Incoming lessons</a>
 <h2>Student swing videos</h2>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1rem">
-{% for video, analysis_id, slot in guest_videos %}
+{% for video, analysis_id, slot, consent in guest_videos %}
 <article data-video-player>
+{% if consent %}<a href="/sessions/{{ analysis.session_id }}/videos/{{ video.id }}/download" download>Download for Onform</a>{% else %}<small>Onform consent pending</small>{% endif %}
 <h3>{{ video.camera_view }} · {{ slot }} {% if analysis.id == analysis_id %} · Current analysis{% else %}<a href="/swing-analysis/{{ analysis_id }}/coaching">Analyze</a>{% endif %}</h3>
 <video style="width:100%;max-height:340px;background:#121b19" class="lesson-video" controls preload="metadata" playsinline
                                src="/sessions/{{ analysis.session_id }}/videos/{{ video.id }}/stream"

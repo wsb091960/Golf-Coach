@@ -70,3 +70,25 @@ def solve_flexion_targets(position, lead_flexion, trail_flexion,
         elbow=solve_joint(shoulder,hand,pole,.30,.27)
         result.update({side+"_hand":hand,side+"_elbow":elbow,side+"_wrist":hand-.06*unit(hand-elbow)})
     return result
+
+def shoulder_measurements(points):
+    """Torso-relative geometric angles; axial humeral twist is unobservable
+    from joint centers alone. Elbow plane is reported as a proxy only."""
+    x=unit(points["lead_shoulder"]-points["trail_shoulder"])
+    trunk=unit(points["shoulder"]-points["hip"])
+    z=unit(trunk-x*np.dot(trunk,x))
+    y=unit(np.cross(z,x))
+    result={}
+    for side,sign in (("lead",1),("trail",-1)):
+        upper=unit(points[side+"_elbow"]-points[side+"_shoulder"])
+        lower=unit(points[side+"_hand"]-points[side+"_elbow"])
+        result[side+"_shoulder_elevation"]=float(np.degrees(np.arccos(np.clip(-np.dot(upper,z),-1,1))))
+        result[side+"_shoulder_horizontal_angle"]=float(np.degrees(np.arctan2(np.dot(upper,y),sign*np.dot(upper,x))))
+        ref=z-upper*np.dot(z,upper)
+        plane=lower-upper*np.dot(lower,upper)
+        result[side+"_elbow_plane_proxy"]=None
+        if min(np.linalg.norm(ref),np.linalg.norm(plane))>1e-8:
+            ref,plane=unit(ref),unit(plane)
+            result[side+"_elbow_plane_proxy"]=float(np.degrees(np.arctan2(np.dot(upper,np.cross(ref,plane)),np.dot(ref,plane))))
+        result[side+"_anatomical_axial_rotation"]=None
+    return result

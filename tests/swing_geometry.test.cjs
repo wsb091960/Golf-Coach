@@ -37,3 +37,16 @@ test('axial separation and metric units have an analytic reference', () => {
   assert.ok(Math.abs(b.shoulder[0]-a.shoulder[0]-.0254) < 1e-10);
   assert.deepEqual(a.hip, b.hip, 'torso sway does not silently change pelvis position');
 });
+
+ test('positive trail-side bend moves shoulder center away from target', () => {
+ const a=G.pose({bend:30,side:0,sway:0}), b=G.pose({bend:30,side:18,sway:0});
+ assert.ok(b.shoulder[0]<a.shoulder[0]);
+ });
+ test('illustrative checkpoints preserve turn direction and delivery separation', () => {
+ const a=G.presets.P1,t=G.presets.P4,d=G.presets.P6,i=G.presets.P7;
+ assert.equal(a.torso,0);assert.equal(a.pelvis,0);
+ assert.ok(t.torso<t.pelvis && t.pelvis<0);
+ assert.ok(d.pelvis>d.torso && d.torso>0);
+ assert.ok(i.pelvis>i.torso && i.pelvis>d.pelvis);
+ for(const p of [a,t,d,i]) assert.ok(G.pose(p).segments.every(([,x,y])=>[...x,...y].every(Number.isFinite)));
+ });

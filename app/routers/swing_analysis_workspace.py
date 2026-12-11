@@ -1567,7 +1567,8 @@ def review_lesson_evidence(
             if pattern not in PATTERNS or handedness not in {"left","right"} or not club.strip():
                 raise HTTPException(422, "Select observed flight, handedness and club for a GCIE draft")
             draft.update(pattern=pattern, handedness=handedness, club=club,
-                         gcie_draft=generate(pattern, handedness, club, observation))
+                         gcie_draft=generate(pattern, handedness, club, observation, evidence={
+                             **draft, 'sha256': item['sha256'], 'position': item.get('position')}))
         if not reviews or {k:v for k,v in reviews[-1].items() if k != "approved"} != {k:v for k,v in draft.items() if k != "approved"}:
             reviews.append(draft)
     else:

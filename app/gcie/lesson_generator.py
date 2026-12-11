@@ -10,13 +10,26 @@ PATTERNS = {
  "push":("starts right and remains relatively straight","face alignment and target-line setup"),
  "push-slice":("starts right and curves farther right","face right of path, impact strike and alignment"),
 }
-def generate(pattern,handedness,club,observations):
+def generate(pattern,handedness,club,observations, *, evidence=None):
+    evidence = evidence or {}
+    source = evidence.get('sha256', '')
+    position = evidence.get('position') or 'Unassigned'
+    basis = evidence.get('basis', 'unknown')
+    reading = evidence.get('raw') or 'Not supplied'
+    corrected = evidence.get('corrected') or 'Not supplied'
+    units = evidence.get('units') or 'Unspecified'
+    confidence = evidence.get('confidence', 'unknown')
     desc,geometry=PATTERNS[pattern]
     flip="For a left-handed golfer, reverse the directional descriptions used for a right-handed example." if handedness=="left" else "Directional descriptions refer to a right-handed golfer."
     target=("For an intentional push draw: start right, curve gently left, finish near target. Illustrative path +3°, face +1.5°, face-to-path −1.5°; these are NOT measurements." if pattern=="push-draw" and handedness=="right" else "Define the student's desired start line, curvature, finish and dispersion before setting any face/path targets.")
     return f"""GCIE GENERATED LESSON PLAN — {club.upper()} / {pattern.replace('-', ' ').title()}
 Status: PROVISIONAL / UNVERIFIED. This is a rules-based coaching draft, not an AI diagnosis.
+Governing authority: PGA teaching framework; six rules/laws and fourteen principles are distinct from the nine ball-flight patterns. TGM, TPI, P1–P10 and biomechanics are supporting frameworks. Do not claim a specific PGA manual citation without an approved source.
 Handedness: {handedness.title()}
+Evidence source SHA-256: {source or 'Not supplied'}
+Swing position: {position}; measurement basis: {basis}; confidence: {confidence}.
+Raw reading: {reading}; coach-corrected reading: {corrected}; units: {units}. A reading labeled estimated or unknown is not a verified measurement. Coach corrections do not establish a measured outcome.
+Evidence limitations: this draft uses the selected screenshot and coach observation; other positions and approved knowledge sources have not been automatically evaluated.
 Coach observations: {observations or 'None supplied'}
 {flip}
 
@@ -26,7 +39,7 @@ Teaching objective: {target}
 
 2. ROOT-CAUSE TESTING (BEFORE MAKING A SWING CHANGE)
 Ask for intended start/finish, typical miss, shot frequency and current target alignment. Capture 8–10 valid shots with the same target and club.
-P1: Check grip, feet/hips/shoulders relative to target, posture, tee height, and ball position (driver typically near lead heel; individualize).
+P1: Check grip, stance, foot flare, feet/hips/shoulders relative to target, posture, tee height, and ball position (driver typically near lead heel; individualize).
 Check strike with impact spray or tape: toe/heel gear effect can alter driver curvature independently of face-to-path.
 Compare launch direction, club path, face-to-path, offline distance, carry and strike. Working hypothesis to TEST: {geometry}. Do not assume this is the root cause.
 Correct setup/aim first if shown to be responsible; otherwise test one delivery variable at a time.

@@ -21,11 +21,23 @@ back_dirs=np.array([unit(f.shaft) for f in FRAMES[:4]])
 back_az=np.unwrap(np.arctan2(back_dirs[:,1],back_dirs[:,0]))
 back_el=np.arctan2(back_dirs[:,2],np.linalg.norm(back_dirs[:,:2],axis=1))
 back_angles=PchipInterpolator(TIMES[:4],np.column_stack((back_az,back_el)))
+# Use a short great-circle arc near the top rather than rotating azimuth
+# around the near-vertical P3 shaft. Ease to zero shaft angular velocity at P4
+# on both sides, keeping the accepted P1-P3 segment and P7 contact.
+from scipy.spatial.transform import Slerp
+top_times=TIMES[2:5]
+top_arc=Slerp(top_times,Rotation.from_quat([r.as_quat() for r in rots[2:5]]))
 def shaft_at(t):
-    if t>TIMES[3]:
-        return shaft_curve(t).apply([0,0,1])
-    az,el=back_angles(t)
-    return np.array([np.cos(el)*np.cos(az),np.cos(el)*np.sin(az),np.sin(el)])
+    if t<TIMES[2]:
+        az,el=back_angles(t)
+        return np.array([np.cos(el)*np.cos(az),np.cos(el)*np.sin(az),np.sin(el)])
+    if t<=TIMES[4]:
+        i=2 if t<=TIMES[3] else 3
+        lo,hi=TIMES[i:i+2]
+        u=(t-lo)/(hi-lo)
+        eased=(u+u*u-u*u*u) if i==2 else (2*u*u-u*u*u)
+        return top_arc(lo+(hi-lo)*eased).apply([0,0,1])
+    return shaft_curve(t).apply([0,0,1])
 def sample(t):
     if not np.isfinite(t) or not 0<=t<=TIMES[-1]: raise ValueError('Invalid time')
     v=curve(t); shaft=shaft_at(t)

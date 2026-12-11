@@ -13,7 +13,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import Column, String, Boolean, ForeignKey, select
 from app.database import Base, DATABASE_PATH, SessionLocal, engine, get_db
 from app.models import CRMStudentLink, CoachingSession, Student, SessionVideo
-from app.routers.auth import public_origin
+from app.routers.auth import public_origin, same_origin_mutation
 from app.routers.crm_sync import CRMStudentPayload
 from app.services.media_storage import r2_enabled
 from app.video_store import VIDEO_STORAGE
@@ -80,7 +80,8 @@ def install(app, clock=time.time):
     def coach(request: Request):
         if not getattr(request.state, "golf_owner", None):
             raise HTTPException(401, "Coach sign-in required")
-        origin(request)
+        if not same_origin_mutation(request):
+            raise HTTPException(403, "Origin denied")
 
     @app.post("/coach/video-lessons/create", dependencies=[Depends(coach)])
     def create_manual(student_id: str = Form(...), request_id: UUID = Form(...), db=Depends(get_db)):

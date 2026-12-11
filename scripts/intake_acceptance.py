@@ -123,6 +123,52 @@ def run(live=False, bridge=False):
                         assert coach.get(private_url).content==image and c.get(private_url).status_code==401
                         assert "P6" in coach.get(route).text
                         assert coach.get(private_url.replace(analyses[0].id,analyses[1].id,1)).status_code==404
+                        # Distinct valid PNGs for all ten positions; insert a unique
+                        # ancillary text chunk before IEND without changing pixels.
+                        import struct, zlib
+                        def position_png(position):
+                            payload = b"Position\\x00" + position.encode("ascii")
+                            chunk = b"tEXt" + payload
+                            return image[:-12] + struct.pack(">I",len(payload)) + chunk + struct.pack(">I",zlib.crc32(chunk)&0xffffffff) + image[-12:]
+                        expected = {}
+                        for n in range(1,11):
+                            position = f"P{n}"
+                            data = position_png(position)
+                            digest = hashlib.sha256(data).hexdigest()
+                            fields = {"kind":"overlay" if n%2 else "numerical","position":position,"seconds":str(n/10),"ocr_text":position}
+                            upload = {"screenshot":(position+".png",data,"image/png")}
+                            for _ in range(2):
+                                reply = coach.post(evidence_url,files=upload,data=fields)
+                                assert reply.status_code==303, (position,reply.text)
+                            measurement = {"action":"draft","source":digest,"raw":str(n),"corrected":str(n+1),"units":"degrees","basis":"measured" if n%2 else "estimated","confidence":"high","observation":"Synthetic test evidence","problem":"Synthetic test only","drill":"Synthetic test only"}
+                            assert coach.post(review_url,data=measurement).status_code==303
+                            expected[digest]=(position,data,fields,measurement)
+                        assert len(media)==11
+                        for invalid in ("P0","P11","not-a-position"):
+                            assert coach.post(evidence_url,files=files,data={**attrs,"position":invalid}).status_code==422
+                        with SessionLocal() as db:
+                            persisted=db.get(SwingAnalysis,analyses[0].id)
+                            records=json.loads(persisted.extra_metrics_json)["lesson_onform_evidence"]
+                            assert len(records)==11
+                            scoped={row["sha256"]:row for row in records}
+                            for digest,(position,data,fields,measurement) in expected.items():
+                                row=scoped[digest]
+                                assert row["position"]==position and row["seconds"]==float(fields["seconds"])
+                                assert row["kind"]==fields["kind"] and row["ocr_text"]==position
+                                assert row["analysis_id"]==persisted.id and row["student_id"]==persisted.student_id
+                                assert row["session_id"]==persisted.session_id and row["video_id"]==persisted.original_video_id
+                                assert row["lesson_id"]==ref
+                                assert len(row["reviews"])==1
+                                for field in ("raw","corrected","units","basis","confidence"):
+                                    assert row["reviews"][0][field]==measurement[field]
+                                assert row["reviews"][0]["approved"] is False
+                                url=evidence_url.replace("lesson-evidence","onform-screenshot/")+row["stored_filename"]
+                                assert coach.get(url).content==data
+                                assert c.get(url).status_code==401
+                                assert coach.get(url.replace(analyses[0].id,analyses[1].id,1)).status_code==404
+                        other_review=review_url.replace(analyses[0].id,analyses[1].id,1)
+                        assert coach.post(other_review,data={"action":"approve","source":next(iter(expected))}).status_code==404
+
                 for row in rows:
                     url="/sessions/"+row.session_id+"/videos/"+row.id
                     assert url+"/stream" in page.text and url+"/download" in page.text

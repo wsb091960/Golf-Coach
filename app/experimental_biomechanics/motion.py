@@ -15,9 +15,20 @@ for f in FRAMES[1:]:
 shaft_curve=RotationSpline(TIMES,Rotation.from_quat([r.as_quat() for r in rots]))
 lift_curve=PchipInterpolator(TIMES,[TRAIL_LIFT[f.name] for f in FRAMES])
 body_curves=[RotationSpline(TIMES,Rotation.from_quat([r.as_quat() for r in rs])) for rs in ([orientation(f.turn,f.bend,f.side) for f in FRAMES],[orientation(f.pelvis) for f in FRAMES],[orientation(0,f.bend,f.side) for f in FRAMES])]
+# Shape-preserving angular interpolation on the backswing. Unwrap azimuth
+# to avoid quaternion transport overshoot; elevation stays within keyframe bounds.
+back_dirs=np.array([unit(f.shaft) for f in FRAMES[:4]])
+back_az=np.unwrap(np.arctan2(back_dirs[:,1],back_dirs[:,0]))
+back_el=np.arctan2(back_dirs[:,2],np.linalg.norm(back_dirs[:,:2],axis=1))
+back_angles=PchipInterpolator(TIMES[:4],np.column_stack((back_az,back_el)))
+def shaft_at(t):
+    if t>TIMES[3]:
+        return shaft_curve(t).apply([0,0,1])
+    az,el=back_angles(t)
+    return np.array([np.cos(el)*np.cos(az),np.cos(el)*np.sin(az),np.sin(el)])
 def sample(t):
     if not np.isfinite(t) or not 0<=t<=TIMES[-1]: raise ValueError('Invalid time')
-    v=curve(t); shaft=shaft_curve(t).apply([0,0,1])
+    v=curve(t); shaft=shaft_at(t)
     rotations=tuple(c(t) for c in body_curves)
     b=body_frame([v[4],0,.87],*v[[0,2,3,1]],rotations=rotations)
     grip=b['shoulder']+v[5:]

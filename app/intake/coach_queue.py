@@ -7,6 +7,7 @@ from uuid import uuid4
 from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from .lifecycle import migrate, transition
+from app.routers.auth import public_origin, same_origin_mutation
 
 
 def install_queue(app, database_path, owner_origin):
@@ -20,7 +21,7 @@ def install_queue(app, database_path, owner_origin):
     def authorize(request, mutation=False):
         if not getattr(request.state, 'golf_owner', None):
             raise HTTPException(401, 'Owner sign-in required')
-        if mutation and request.headers.get('origin') != owner_origin:
+        if mutation and (public_origin() != owner_origin or not same_origin_mutation(request)):
             raise HTTPException(403, 'Origin rejected')
 
     @app.get('/coach/intake', response_class=HTMLResponse)

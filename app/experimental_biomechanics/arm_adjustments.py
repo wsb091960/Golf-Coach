@@ -23,3 +23,13 @@ def articulated_arms(position, adjustment=Adjustment(), elevation=0., lead_swive
         elbow=solve_joint(shoulder,hand,pole,.30,.27)
         result.update({side+"_hand":hand,side+"_elbow":elbow,side+"_wrist":hand-.06*unit(hand-elbow)})
     return result
+
+def arm_measurements(points):
+    """Elbow flexion in degrees, zero at full extension."""
+    result={}
+    for side in ("lead","trail"):
+        elbow=points[side+"_elbow"]
+        upper=unit(points[side+"_shoulder"]-elbow)
+        lower=unit(points[side+"_hand"]-elbow)
+        result[side+"_elbow_flexion"]=float(180-np.degrees(np.arccos(np.clip(np.dot(upper,lower),-1,1))))
+    return result

@@ -1,4 +1,5 @@
-import sqlite3, tempfile, unittest
+import os, sqlite3, tempfile, unittest
+from unittest.mock import patch
 from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
@@ -6,6 +7,8 @@ from app.intake.coach_queue import install_queue
 
 class QueueTests(unittest.TestCase):
     def setUp(self):
+        env = patch.dict(os.environ, {'GOLF_PUBLIC_URL': 'https://dev.example'})
+        env.start(); self.addCleanup(env.stop)
         self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         p=Path(self.tmp.name)/'test.db'
         from contextlib import closing
@@ -29,6 +32,13 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(self.client.post('/coach/intake/lesson/under_review').status_code,401)
     def test_origin(self):
         self.assertEqual(self.client.post('/coach/intake/lesson/under_review',headers={'x-test-owner':'yes'}).status_code,403)
+    def test_configured_origin_mismatch_fails_closed(self):
+        with patch.dict(os.environ, {'GOLF_PUBLIC_URL': 'https://wrong.example'}):
+            self.assertEqual(self.client.post('/coach/intake/lesson/under_review', headers=self.headers).status_code, 403)
+    def test_browser_same_origin(self):
+        headers = {'x-test-owner': 'yes', 'origin': 'null', 'sec-fetch-site': 'same-origin'}
+        self.assertEqual(self.client.post('/coach/intake/lesson/under_review', headers={**headers, 'sec-fetch-site': 'same-site'}).status_code, 403)
+        self.assertEqual(self.client.post('/coach/intake/lesson/under_review', headers=headers, follow_redirects=False).status_code, 303)
     def test_sequence(self):
         self.assertIn('/sessions/session',self.client.get('/coach/intake',headers=self.headers).text)
         self.assertIn('Test Golfer',self.client.get('/coach/intake',headers=self.headers).text)

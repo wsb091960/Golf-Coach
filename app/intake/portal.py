@@ -7,9 +7,9 @@ import time
 from contextlib import closing
 from pathlib import Path
 from uuid import UUID, uuid4
-from fastapi import Depends, HTTPException, Request
+from fastapi import Form, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import Column, String, Boolean, ForeignKey, select
 from app.database import Base, DATABASE_PATH, SessionLocal, engine, get_db
 from app.models import CRMStudentLink, CoachingSession, Student, SessionVideo
@@ -54,6 +54,7 @@ def install(app, clock=time.time):
         raise RuntimeError("Independent integration secrets required")
     Base.metadata.create_all(engine, tables=[IntakeLesson.__table__, Clip.__table__])
 
+    app.state.video_intake_enabled = True
     from .wiring import install_lifecycle, invitation_issued
     install_lifecycle(app, DATABASE_PATH, ORIGIN)
 
@@ -71,6 +72,59 @@ def install(app, clock=time.time):
     def origin(request: Request):
         if request.headers.get("origin") != ORIGIN:
             raise HTTPException(403, "Origin denied")
+
+    def coach(request: Request):
+        if not getattr(request.state, "golf_owner", None):
+            raise HTTPException(401, "Coach sign-in required")
+        origin(request)
+
+    @app.post("/coach/video-lessons/create", dependencies=[Depends(coach)])
+    def create_manual(student_id: str = Form(...), request_id: UUID = Form(...), db=Depends(get_db)):
+        db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+        if not db.get(Student, student_id):
+            raise HTTPException(404, "Student unavailable")
+        ref = str(request_id)
+        lesson = db.get(IntakeLesson, ref)
+        if lesson:
+            session = db.get(CoachingSession, lesson.session_id)
+            if not session or session.student_id != student_id:
+                raise HTTPException(409, "Lesson belongs to another student")
+        else:
+            session = CoachingSession(id=str(uuid4()), student_id=student_id,
+                                      name="Free video golf lesson", session_type="Video Lesson")
+            db.add(session)
+            db.flush()
+            db.add(IntakeLesson(id=ref, session_id=session.id))
+        db.commit()
+        return RedirectResponse("/coach/intake#lesson-" + ref, status_code=303)
+
+    @app.post("/coach/video-lessons/{lesson}/invitation", dependencies=[Depends(coach)])
+    def manual_invitation(lesson: UUID, action: str = Form(...), request_id: UUID = Form(...)):
+        ref = str(lesson)
+        if not exists(ref):
+            raise HTTPException(409, "Lesson unavailable")
+        if action == "revoke":
+            store.revoke(ref)
+            return RedirectResponse("/coach/intake", status_code=303)
+        if action not in {"generate", "renew"}:
+            raise HTTPException(422, "Invalid action")
+        try:
+            if action == "generate":
+                with closing(store.connect()) as conn:
+                    prior = conn.execute("SELECT request_id FROM intake_invitation_requests WHERE lesson=? ORDER BY rowid DESC LIMIT 1", (ref,)).fetchone()
+                identifier = prior[0] if prior else "manual"
+            else:
+                identifier = str(request_id)
+            invitation = store.provision(ref, identifier, renew=action == "renew")
+            invitation_issued(DATABASE_PATH, ref)
+        except (LookupError, ValueError):
+            raise HTTPException(409, "Invitation unavailable. Renew the invitation to replace it.")
+        from html import escape
+        url = escape(invitation["url"], quote=True)
+        return HTMLResponse(f'<title>Lesson invitation</title><h1>Lesson invitation</h1>'
+            f'<label>Private upload link <input id="invite" readonly value="{url}"></label>'
+            '<button onclick="navigator.clipboard.writeText(document.getElementById(&quot;invite&quot;).value)">Copy link</button>'
+            '<p><a href="/coach/intake">Video Lessons</a></p>', headers={"Cache-Control":"no-store", "Referrer-Policy":"no-referrer"})
 
     def authorized(request: Request):
         origin(request)

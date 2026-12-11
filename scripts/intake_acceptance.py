@@ -40,7 +40,7 @@ def run(live=False, bridge=False):
             r=c.post("/integrations/crm/"+action, json=payload, headers=auth)
             assert r.status_code==200, (action, r.status_code)
             return r.json()
-        def submit(invite):
+        def submit(invite, lesson_ref=None):
             secret={"token":invite["url"].split("#token=")[1]}
             path="/learn/upload-access/redeem"
             assert c.post(path,json=secret,headers={"origin":"https://example.org"}).status_code==403
@@ -57,15 +57,16 @@ def run(live=False, bridge=False):
             assert c.post("/learn/submit").status_code==200
             assert put("FO1").status_code==403
             with SessionLocal() as db:
-                rows=db.query(SessionVideo).all()
+                lesson = db.get(p.IntakeLesson, lesson_ref) if lesson_ref else db.query(p.IntakeLesson).filter_by(submitted=True).one()
+                rows=db.query(SessionVideo).filter_by(session_id=lesson.session_id).all()
                 assert len(rows)==4
                 for row in rows:
                     assert db.get(CoachingSession,row.session_id).student_id==row.student_id
                     assert db.get(CRMStudentLink,1).student_id==row.student_id
                     assert storage.read_bytes(row.stored_filename)==video
-                analyses=db.query(SwingAnalysis).all()
+                analyses=db.query(SwingAnalysis).filter_by(session_id=lesson.session_id).all()
                 assert len(analyses)==len({a.original_video_id for a in analyses})==4
-                ref=db.query(p.IntakeLesson).filter_by(submitted=True).one().id
+                ref=lesson.id
                 route="/swing-analysis/"+analyses[0].id+"/coaching"
                 assert c.get(route).status_code==401 and c.get("/coach/intake").status_code==401
                 assert c.post("/coach/intake/"+ref+"/under_review").status_code==401
@@ -122,6 +123,35 @@ def run(live=False, bridge=False):
             assert c.post("/learn/upload-access/redeem",json={"token":b["url"].split("#token=")[1]}).status_code==410
             with SessionLocal() as db:
                 assert db.query(Student).count()==1 and db.query(CoachingSession).count()==2
+            # Repeat the four-clip workflow starting from a coach-selected student.
+            with SessionLocal() as db:
+                sid = db.query(Student).one().id
+                login = secrets.token_hex(32)
+                db.add(owner.GolfSession(token_hash=owner.digest(login), owner_email=owner.owner_email(),
+                                         expires_at=owner.now_utc()+timedelta(minutes=5)))
+                db.commit()
+            manual = TestClient(app, base_url=p.ORIGIN, headers={"origin":p.ORIGIN}, follow_redirects=False)
+            manual.cookies.set(owner.SESSION_COOKIE, login)
+            ref = str(uuid.uuid4())
+            create = {"student_id":sid, "request_id":ref}
+            assert c.post("/coach/video-lessons/create", data=create).status_code == 401
+            for _ in range(2):
+                assert manual.post("/coach/video-lessons/create", data=create).status_code == 303
+            url = f"/coach/video-lessons/{ref}/invitation"
+            form = {"action":"generate","request_id":str(uuid.uuid4())}
+            import re
+            def link():
+                reply = manual.post(url, data=form)
+                assert reply.status_code == 200
+                return re.search(r'id="invite" readonly value="([^"]+)"', reply.text).group(1)
+            first = link()
+            assert link() == first
+            assert manual.post(url, data={**form, "action":"revoke"}).status_code == 303
+            assert c.post("/learn/upload-access/redeem", json={"token":first.split("#token=")[1]}).status_code == 410
+            form["action"] = "renew"
+            replacement = link()
+            assert replacement != first
+            submit({"url":replacement}, ref)
         finally:
             with SessionLocal() as db:
                 for row in db.query(SessionVideo):

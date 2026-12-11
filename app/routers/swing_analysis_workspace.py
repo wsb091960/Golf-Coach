@@ -181,6 +181,7 @@ def _workspace_context(db: Session, analysis_id: str) -> dict[str, Any]:
         "is_observation_only": observation_only,
         "available_original_videos": available_original_videos,
         "guest_videos": guest_videos,
+        "lesson_evidence": json.loads(analysis.extra_metrics_json or "{}").get("lesson_onform_evidence", []) if guest_videos else [],
     }
 
 
@@ -1465,6 +1466,64 @@ async def onform_screenshot_import(
             for item in stored
         ],
     }
+
+
+@router.post("/{analysis_id}/workspace/lesson-evidence")
+async def save_lesson_evidence(
+    analysis_id: str, request: Request, screenshot: UploadFile = File(...),
+    kind: str = Form(...), position: str = Form(""), seconds: float | None = Form(None),
+    db: Session = Depends(get_db),
+):
+    from app.intake.portal import Clip, IntakeLesson, OnformConsent
+    from app.intake.provision import ORIGIN
+    from math import isfinite
+    if not getattr(request.state, "golf_owner", None) or request.headers.get("origin") != ORIGIN:
+        raise HTTPException(403, "Coach authorization required")
+    if kind not in {"overlay", "numerical"} or (position and position not in dict(P_POSITIONS)):
+        raise HTTPException(422, "Invalid evidence type or swing position")
+    if seconds is not None and (not isfinite(seconds) or seconds < 0):
+        raise HTTPException(422, "Invalid video timestamp")
+    db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+    analysis = get_analysis(db, analysis_id)
+    if not analysis:
+        raise HTTPException(404, "Analysis unavailable")
+    scope = db.execute(select(SessionVideo, IntakeLesson.id)
+        .join(Clip, Clip.video == SessionVideo.id)
+        .join(IntakeLesson, IntakeLesson.id == Clip.lesson)
+        .join(OnformConsent, OnformConsent.lesson == IntakeLesson.id)
+        .join(CoachingSession, CoachingSession.id == IntakeLesson.session_id)
+        .where(SessionVideo.id == analysis.original_video_id,
+               SessionVideo.session_id == analysis.session_id, IntakeLesson.session_id == analysis.session_id,
+               CoachingSession.student_id == analysis.student_id, SessionVideo.student_id == analysis.student_id,
+               IntakeLesson.submitted.is_(True))).first()
+    if not scope:
+        raise HTTPException(404, "Consented lesson clip unavailable")
+    video, ref = scope
+    extra = json.loads(analysis.extra_metrics_json or "{}")
+    evidence = extra.setdefault("lesson_onform_evidence", [])
+    data = await screenshot.read(MAX_SCREENSHOT_BYTES + 1)
+    if not data or len(data) > MAX_SCREENSHOT_BYTES:
+        raise HTTPException(413, "Screenshot must be between 1 byte and 15 MB")
+    digest = hashlib.sha256(data).hexdigest()
+    item = next((record for record in evidence if record["sha256"] == digest), None)
+    created = None
+    if item is None:
+        created = _store_onform_image_bytes(data, filename=screenshot.filename or "screenshot",
+            content_type=screenshot.content_type or "", session_id=analysis.session_id,
+            analysis_id=analysis.id, label=kind)
+        item = {**created, "lesson_id":ref, "video_id":video.id, "analysis_id":analysis.id,
+                "student_id":analysis.student_id, "session_id":analysis.session_id, "view":video.camera_view}
+        evidence.append(item)
+    item.update(kind=kind, position=position or None, seconds=seconds)
+    analysis.extra_metrics_json = json.dumps(extra)
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        if created:
+            ONFORM_STORAGE.delete(created["stored_filename"])
+        raise
+    return RedirectResponse(f"/swing-analysis/{analysis.id}/coaching#lesson-evidence", status_code=303)
 
 
 @router.get("/{analysis_id}/workspace/onform-screenshot/{stored_name}", name="onform_screenshot_evidence")

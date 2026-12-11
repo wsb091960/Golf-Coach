@@ -86,6 +86,26 @@ def run(live=False, bridge=False):
                 page=coach.get(route)
                 assert page.status_code==200 and page.text.count("data-video-player")==4
                 assert "data-video-timeline" in page.text and "0.25×" in page.text and "data-video-speed" in page.text
+                if not live:
+                    from unittest.mock import patch
+                    from fastapi.responses import Response
+                    evidence_url = "/swing-analysis/"+analyses[0].id+"/workspace/lesson-evidence"
+                    image = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jVxkAAAAASUVORK5CYII=")
+                    media = {}
+                    with patch.object(swing_analysis_workspace.ONFORM_STORAGE,"save_bytes",side_effect=lambda key,data,mime:media.update({key:data})), patch.object(swing_analysis_workspace.ONFORM_STORAGE,"response",side_effect=lambda req,key:Response(media[key])):
+                        files = {"screenshot":("overlay.png",image,"image/png")}
+                        attrs = {"kind":"overlay","position":"P7","seconds":"1.25"}
+                        assert c.post(evidence_url,files=files,data=attrs).status_code == 401
+                        for position in ("P7","P6"):
+                            attrs["position"] = position
+                            reply = coach.post(evidence_url,files=files,data=attrs)
+                            assert reply.status_code == 303, reply.text
+                        assert len(media)==1
+                        saved = next(iter(media))
+                        private_url=evidence_url.replace("lesson-evidence","onform-screenshot/")+saved
+                        assert coach.get(private_url).content==image and c.get(private_url).status_code==401
+                        assert "P6" in coach.get(route).text
+                        assert coach.get(private_url.replace(analyses[0].id,analyses[1].id,1)).status_code==404
                 for row in rows:
                     url="/sessions/"+row.session_id+"/videos/"+row.id
                     assert url+"/stream" in page.text and url+"/download" in page.text

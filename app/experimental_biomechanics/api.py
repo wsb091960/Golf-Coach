@@ -31,3 +31,29 @@ def motion(handedness: Handedness = "right"):
 @router.get('/',response_class=HTMLResponse)
 def viewer():
     return Path(__file__).with_name('viewer.html').read_text()
+
+from fastapi import HTTPException
+from pydantic import BaseModel
+from .adjusted_motion import AdjustedMotion, CheckpointAdjustment
+from .adjustments import Adjustment
+from .wrist_adjustments import WristAdjustment
+
+class AdjustmentRequest(BaseModel):
+    changes: dict[str, dict[str, float]]
+
+@router.post("/adjusted-motion")
+def adjusted_motion(request: AdjustmentRequest, handedness: Handedness = "right"):
+    try:
+        changes={}
+        for position, values in request.changes.items():
+            body={k:v for k,v in values.items() if k in Adjustment.__dataclass_fields__}
+            wrist={k:v for k,v in values.items() if k in WristAdjustment.__dataclass_fields__}
+            arms={k:v for k,v in values.items() if k in ("elevation","lead_swivel","trail_swivel")}
+            if set(values)!=set(body)|set(wrist)|set(arms):
+                raise ValueError("Unknown adjustment field")
+            changes[position]=CheckpointAdjustment(body=Adjustment(**body),wrist=WristAdjustment(**wrist),**arms)
+        samples=AdjustedMotion(changes).trajectory()
+        return {**metadata(handedness),"duration":float(TIMES[-1]),"checkpoints":TIMES.tolist(),
+                "samples":[{"time":s["time"],"points":orient_points(s["points"],handedness)} for s in samples]}
+    except (ValueError,TypeError) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc

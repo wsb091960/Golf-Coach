@@ -1476,8 +1476,9 @@ async def save_lesson_evidence(
 ):
     from app.intake.portal import Clip, IntakeLesson, OnformConsent
     from app.intake.provision import ORIGIN
+    from app.routers.auth import public_origin, same_origin_mutation
     from math import isfinite
-    if not getattr(request.state, "golf_owner", None) or request.headers.get("origin") != ORIGIN:
+    if not getattr(request.state, "golf_owner", None) or public_origin() != ORIGIN or not same_origin_mutation(request):
         raise HTTPException(403, "Coach authorization required")
     if kind not in {"overlay", "numerical"} or (position and position not in dict(P_POSITIONS)):
         raise HTTPException(422, "Invalid evidence type or swing position")
@@ -1538,7 +1539,8 @@ def review_lesson_evidence(
     confidence: str = Form("unknown"), basis: str = Form("unknown"), db: Session = Depends(get_db),
 ):
     from app.intake.provision import ORIGIN
-    if not getattr(request.state, "golf_owner", None) or request.headers.get("origin") != ORIGIN:
+    from app.routers.auth import public_origin, same_origin_mutation
+    if not getattr(request.state, "golf_owner", None) or public_origin() != ORIGIN or not same_origin_mutation(request):
         raise HTTPException(403, "Coach authorization required")
     db.connection().exec_driver_sql("BEGIN IMMEDIATE")
     analysis = get_analysis(db, analysis_id)

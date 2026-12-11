@@ -41,3 +41,24 @@ def test_flexion_targets(lead,trail):
 def test_invalid_flexion_target():
     with pytest.raises(ValueError):
         solve_flexion_targets("P4",-1,60)
+
+from app.experimental_biomechanics.arm_adjustments import shoulder_measurements
+
+@pytest.mark.parametrize("f",FRAMES)
+def test_shoulder_measurements(f):
+    p=articulated_arms(f.name)
+    m=shoulder_measurements(p)
+    for side in ("lead","trail"):
+        assert 0<=m[side+"_shoulder_elevation"]<=180
+        assert -180<=m[side+"_shoulder_horizontal_angle"]<=180
+        assert m[side+"_anatomical_axial_rotation"] is None
+        proxy=m[side+"_elbow_plane_proxy"]
+        assert proxy is None or -180<=proxy<=180
+    rotation=Rotation.from_euler("xyz",[20,30,40],degrees=True)
+    moved={k:rotation.apply(v) for k,v in p.items()}
+    n=shoulder_measurements(moved)
+    for key,value in m.items():
+        if value is not None:
+            assert (n[key]-value+180)%360-180==pytest.approx(0,abs=1e-8)
+
+from scipy.spatial.transform import Rotation

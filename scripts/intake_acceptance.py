@@ -81,7 +81,8 @@ def run(live=False, bridge=False):
                 stage_url="/coach/intake/"+ref+"/"
                 assert coach.post(stage_url+"completed").status_code==409
                 assert coach.post(stage_url+"under_review",headers={"origin":"https://example.org"}).status_code==403
-                assert coach.post(stage_url+"under_review").status_code==303
+                assert coach.post(stage_url+"under_review",headers={"origin":"null","sec-fetch-site":"same-site"}).status_code==403
+                assert coach.post(stage_url+"under_review",headers={"origin":"null","sec-fetch-site":"same-origin"}).status_code==303
                 assert "Under Review" in coach.get("/coach/intake").text
                 page=coach.get(route)
                 assert page.status_code==200 and page.text.count("data-video-player")==4
@@ -96,9 +97,11 @@ def run(live=False, bridge=False):
                         files = {"screenshot":("overlay.png",image,"image/png")}
                         attrs = {"kind":"overlay","position":"P7","seconds":"1.25"}
                         assert c.post(evidence_url,files=files,data=attrs).status_code == 401
+                        for denied in ({"origin":"null"}, {"origin":"null","sec-fetch-site":"same-site"}, {"origin":"https://attacker.example","sec-fetch-site":"same-origin"}):
+                            assert coach.post(evidence_url,files=files,data=attrs,headers=denied).status_code==403
                         for position in ("P7","P6"):
                             attrs["position"] = position
-                            reply = coach.post(evidence_url,files=files,data=attrs)
+                            reply = coach.post(evidence_url,files=files,data=attrs,headers={"origin":"null","sec-fetch-site":"same-origin"})
                             assert reply.status_code == 303, reply.text
                         import hashlib
                         key = hashlib.sha256(image).hexdigest()
@@ -107,10 +110,12 @@ def run(live=False, bridge=False):
                         assert coach.post(review_url,data=form).status_code==409
                         draft={**form,"action":"draft","observation":"Lead wrist visible","problem":"Check start line","drill":"Start-line gate","raw":"−11","basis":"estimated","units":"degrees"}
                         assert c.post(review_url,data=draft).status_code==401
-                        for _ in range(2):
-                            assert coach.post(review_url,data=draft).status_code==303
+                        for denied in ({"origin":"null"}, {"origin":"null","sec-fetch-site":"same-site"}, {"origin":"https://attacker.example","sec-fetch-site":"same-origin"}):
+                            assert coach.post(review_url,data=draft,headers=denied).status_code==403
+                        for headers in ({"origin":p.ORIGIN}, {"origin":"null","sec-fetch-site":"same-origin"}):
+                            assert coach.post(review_url,data=draft,headers=headers).status_code==303
                         assert "Approved lesson report" not in coach.get(route).text
-                        assert coach.post(review_url,data=form).status_code==303
+                        assert coach.post(review_url,data=form,headers={"origin":"null","sec-fetch-site":"same-origin"}).status_code==303
                         assert "Approved lesson report" in coach.get(route).text
                         assert len(media)==1
                         saved = next(iter(media))

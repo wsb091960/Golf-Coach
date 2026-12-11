@@ -30,3 +30,6 @@ jobs:
         run: |
           set -e
           for test in tests/*.test.js; do node "$test"; done
+      - name: D-Plane and Swing Geometry simulator regression
+        if: always()
+        run: node --test tests/d_plane_model.test.cjs tests/swing_geometry.test.cjs

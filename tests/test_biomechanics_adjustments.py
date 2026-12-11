@@ -24,3 +24,19 @@ def test_independent_body_rotations(position):
 def test_reject_invalid_adjustment(a):
     with pytest.raises(ValueError):
         articulated_body("P4",a)
+
+@pytest.mark.parametrize("position", [f"P{i}" for i in range(1,11)])
+@pytest.mark.parametrize("field", ["forward_bend","side_bend"])
+def test_spine_adjustment(position,field):
+    base=articulated_body(position,Adjustment())
+    changed=articulated_body(position,Adjustment(**{field:5}))
+    other="side_bend" if field=="forward_bend" else "forward_bend"
+    assert changed[field]==base[field]+5
+    assert changed[other]==base[other]
+    for key in ("pelvis_turn","torso_turn","rotation_separation"):
+        assert changed[key]==base[key]
+    for key in ("hip","lead_hip","trail_hip"):
+        np.testing.assert_allclose(changed["points"][key],base["points"][key])
+    assert not np.allclose(changed["spine_axis"],base["spine_axis"])
+    assert np.linalg.norm(changed["spine_axis"])==pytest.approx(1)
+    assert np.linalg.norm(changed["points"]["shoulder"]-changed["points"]["hip"])==pytest.approx(.51)

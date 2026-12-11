@@ -6,14 +6,14 @@ const rx=(p,t)=>[p[0],p[1]*Math.cos(t)-p[2]*Math.sin(t),p[1]*Math.sin(t)+p[2]*Ma
 const ry=(p,t)=>[p[0]*Math.cos(t)+p[2]*Math.sin(t),p[1],-p[0]*Math.sin(t)+p[2]*Math.cos(t)];
 const rz=(p,t)=>[p[0]*Math.cos(t)-p[1]*Math.sin(t),p[0]*Math.sin(t)+p[1]*Math.cos(t),p[2]];
 const rotate=(p,axis,t)=>add(add(mul(p,Math.cos(t)),mul(cross(axis,p),Math.sin(t))),mul(axis,dot(axis,p)*(1-Math.cos(t))));
-const presets={P1:{torso:0,pelvis:0,bend:32,side:0,sway:0,arms:0,elevation:-60,wrist:0},P4:{torso:-90,pelvis:-40,bend:25,side:-12,sway:-.5,arms:-35,elevation:55,wrist:85},P6:{torso:15,pelvis:30,bend:32,side:18,sway:1,arms:-22,elevation:-35,wrist:50},P7:{torso:20,pelvis:35,bend:30,side:18,sway:1.5,arms:0,elevation:-60,wrist:8}};
+const presets={P1:{torso:0,pelvis:0,bend:30,side:5,sway:0,arms:0,elevation:-65,wrist:0},P4:{torso:-90,pelvis:-45,bend:25,side:-12,sway:-.5,arms:-35,elevation:55,wrist:85},P6:{torso:10,pelvis:30,bend:30,side:18,sway:1,arms:-22,elevation:-35,wrist:50},P7:{torso:25,pelvis:40,bend:30,side:18,sway:1.5,arms:12,elevation:-60,wrist:8}};
 
 const blend=(a,b,t)=>Object.fromEntries(Object.keys(a).map(k=>[k,a[k]*(1-t)+b[k]*t]));
 presets.P2=blend(presets.P1,presets.P4,1/3);presets.P3=blend(presets.P1,presets.P4,2/3);presets.P5=blend(presets.P4,presets.P6,.5);
 presets.P8={torso:65,pelvis:60,bend:22,side:15,sway:1.5,arms:30,elevation:-10,wrist:12};presets.P9={torso:95,pelvis:80,bend:12,side:5,sway:1.5,arms:50,elevation:35,wrist:65};presets.P10={torso:110,pelvis:90,bend:5,side:0,sway:1.5,arms:60,elevation:55,wrist:85};
 function elbow(a,b,pole,l1=.30,l2=.27){const d=sub(b,a),distance=Math.max(1e-6,len(d)),u=unit(d);const along=(l1*l1-l2*l2+distance*distance)/(2*distance),h=Math.sqrt(Math.max(0,l1*l1-along*along));const perpendicular=unit(sub(pole,mul(u,dot(pole,u))));return add(a,add(mul(u,along),mul(perpendicular,h)));}
 function pose(input={}){
- const p={...presets.P7,...input};const trunk=v=>ry(rx(v,-p.bend*R),p.side*R),torso=v=>trunk(rz(v,-p.torso*R)),pelvis=v=>rz(v,-p.pelvis*R);
+ const p={...presets.P7,...input};const trunk=v=>ry(rx(v,-p.bend*R),-p.side*R),torso=v=>trunk(rz(v,-p.torso*R)),pelvis=v=>rz(v,-p.pelvis*R);
  const hip=[0,0,.87],shoulder=add(hip,add(trunk([0,0,.51]),[p.sway*.0254,0,0]));
  const leadHip=add(hip,pelvis([.15,0,0])),trailHip=add(hip,pelvis([-.15,0,0]));
  const leadShoulder=add(shoulder,torso([.21,0,0])),trailShoulder=add(shoulder,torso([-.21,0,0]));

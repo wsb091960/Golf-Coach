@@ -2,6 +2,7 @@ import pytest
 from sqlalchemy import create_engine, select, func
 from sqlalchemy.orm import Session
 from app.models import Student, CoachingSession
+from app.gcie.generated_models import SessionLesson
 from app.gcie.diagnostic_models import DiagnosticAssessment, DiagnosticEvidence, install_schema
 from app.gcie.diagnostic_transactions import create_draft, append_evidence, approve
 
@@ -9,6 +10,7 @@ def test_transaction_lifecycle(tmp_path):
     engine=create_engine("sqlite:///"+str(tmp_path/"transaction.db"))
     Student.__table__.create(engine)
     CoachingSession.__table__.create(engine)
+    SessionLesson.__table__.create(engine, checkfirst=True)
     install_schema(engine)
     with Session(engine) as db:
         db.add(Student(id="s"))
@@ -37,6 +39,7 @@ def test_outer_rollback_and_restart(tmp_path):
     engine=create_engine(url)
     Student.__table__.create(engine)
     CoachingSession.__table__.create(engine)
+    SessionLesson.__table__.create(engine, checkfirst=True)
     install_schema(engine)
     with Session(engine) as db:
         db.add(Student(id="s"))
@@ -66,6 +69,7 @@ def test_concurrent_draft_retry(tmp_path):
     engine=create_engine("sqlite:///"+str(tmp_path/"concurrent.db"),connect_args={"timeout":10})
     Student.__table__.create(engine)
     CoachingSession.__table__.create(engine)
+    SessionLesson.__table__.create(engine, checkfirst=True)
     install_schema(engine)
     with Session(engine) as db:
         db.add(Student(id="s"))

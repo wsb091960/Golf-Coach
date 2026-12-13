@@ -47,7 +47,7 @@ export function attachRecovery(controller,events=globalThis.window){
 export function bindDiagnosticForm({form,status,assessmentId,revision,fetcher,delay,events=globalThis.window,retryButton}){
  const controller=new DiagnosticAutosave({assessmentId,revision,fetcher,delay,notify:({state,pending})=>{
   if(retryButton)retryButton.hidden=state!=="offline";
-  status.textContent=({saved:"All changes saved",pending:"Unsaved changes",saving:"Saving…",offline:"Connection interrupted — changes pending",conflict:"Revision conflict — review required",unauthorized:"Sign-in required — changes pending",error:"Save rejected — review required"})[state]+(pending?" ("+pending+")":"");
+  status.textContent=({saved:"All changes saved",pending:"Unsaved changes",saving:"Saving…",offline:"Connection interrupted — changes pending",conflict:"Revision conflict — review required",unauthorized:"Sign-in required — changes pending",error:"Save rejected — review required",reload_required:"Reload saved assessment before editing"})[state]+(pending?" ("+pending+")":"");
  }});
  const change=e=>{const name=e.target?.name;if(!name||!e.target.checkValidity())return;const evidence=evidenceFor(name,k=>form.elements.namedItem(k)?.value);if(evidence)controller.enqueue(evidence);};
  form.addEventListener("change",change);

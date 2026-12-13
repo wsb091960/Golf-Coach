@@ -104,6 +104,15 @@ This is the numbered continuation of the GCDevLog beginning at #10. These are ap
 - Link conclusions to the frames and measurements behind them. Call out missing or non-comparable evidence (such as a different club, camera view, or capture setup); do not present an unmeasured change as a successful result.
 - Start with within-student comparisons. Automatically save comparison cases for GCIE retrieval and future model training, distinguishing generated analysis, coach corrections and measured outcomes.
 
+## #24 — GCIE-DIAG-03 — Mobile Golf Performance Diagnostic Intake
+- Priority: HIGH / CRITICAL; foundational GCIE requirement. Approved 2026-12-13. Status: Planned — pipeline; development only, no production deployment.
+- Integrate a smartphone/iPad touchscreen assessment into student and lesson records, with persistent database storage, draft recovery, access controls and private R2 video references.
+- Cross-reference GCIE-DIAG-01 ball-flight intake and GCIE-DIAG-02 physical screening. Preserve PGA preferences, six rules and 14 principles as primary teaching hierarchy.
+- 03A database schema/migration; 03B mobile interface; 03C draft saving/recovery; 03D Garmin R10 shot-level CSV and D-Plane metrics; 03E P1–P10 video checkpoints; 03F TPI screens, verified calculations and instructional animations; 03G coach-reviewed synthesis and two-track action plan; 03H longitudinal outcomes dashboard; 03I security, regression and smartphone/iPad acceptance.
+- Four foundational screens: seated trunk rotation, pelvic rotation, lower quarter rotation, overhead deep squat. Additional worksheet screens: pelvic tilt, torso rotation, toe touch, 90/90 shoulder, single-leg balance, lat test, bridge with leg extension. Verify official scoring protocols before calculating scores; stop painful screens and avoid unsupported causal or medical diagnoses.
+- Capture baseline and follow-up shot measurements, provenance, observed versus estimated values, screen results and breakouts, setup accommodations, exercises/drills, measurable targets and coach-approved interventions. Preserve raw evidence and existing data; evaluate comparable outcomes before GCIE learning claims.
+- Prototype demonstrated in Chat; database integration and implementation not yet verified.
+
 ## Execution rules
 1. Status 'Planned — pipeline' means approved for future development, not completed.
 2. Automatic capture and retrieval of saved coaching cases is authorized. Build model updates as versioned batches and evaluate them against held-out cases before using a new version.

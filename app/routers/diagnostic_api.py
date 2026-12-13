@@ -110,6 +110,13 @@ def build_router(service, enabled):
     def recover(request:Request,response:Response,assessment_id:str):
         return call(request,response,service.recover,assessment_id)
 
+    @router.get("/assessments/{assessment_id}/recovery-context")
+    def recovery_context(request:Request,response:Response,assessment_id:str):
+        row=call(request,response,service.recover,assessment_id)
+        if row["status"]!="draft":
+            raise HTTPException(409,"Draft required",headers={"Cache-Control":"no-store"})
+        return {"owner":authenticated_coach(request),"studentId":row["student_id"],"assessmentId":row["id"]}
+
     @router.get("/assessments/{assessment_id}/audit")
     def audit(request:Request,response:Response,assessment_id:str):
         return call(request,response,service.audit_history,assessment_id)

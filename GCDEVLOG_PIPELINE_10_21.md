@@ -247,3 +247,6 @@ Verified CI 49157078455: 246 Python passed, 16 subtests, 14 Node passed, zero fa
 
 ### 2026-12-13 — GCIE-DIAG-03C-07F-01
 Verified CI 49158824660: 246 Python, 16 subtests, 14 Node passed, zero failures. Added origin-wide exclusive Web Locks guard for gated recovery panel, fail closed on unsupported browser, release on storage open failure and panel sign-out, pending edits guard on device-wide cleanup. Added mocked lock contention regression; new CI pending. Lock applies to cooperating recovery panels only; actual browser support, global logout paths, DOM tests and bfcache lifecycle still require verification. Final security acceptance not yet complete. Render backup/migration and MasterDevLog unresolved. No deployment or live database changes.
+
+### 2026-12-13 — GCIE-DIAG-03C-07F-02
+Checked exclusive lock regression run 49158956914. Added actual headless Chromium/WebKit browser acceptance test for two-tab lock contention, lock release on page close, encrypted IndexedDB reopen and cleanup. Added pinned Playwright 1.58.2 and browser installation to CI. New browser CI pending; does not establish actual iPad/Android compatibility, full DOM interface acceptance or application-wide logout protection. Final security acceptance remains open. Render backup/migration and MasterDevLog unresolved. No deployment or live database changes.

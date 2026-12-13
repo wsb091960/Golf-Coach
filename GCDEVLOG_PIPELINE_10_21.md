@@ -154,3 +154,6 @@ Added explicit SQLite outer BEGIN before savepoints to avoid legacy driver savep
 
 ### 2026-12-13 — GCIE-DIAG-03A-04C-01
 Verified CI 49131431800: 206 passed, 16 subtests, one warning; rollback and restart passed. Added independent SQLite connection simultaneous draft retry test and generated SessionLesson student/session association validator with three tests. New CI pending. Persistent lesson FK, online intake lesson mapping, strict schemas and concurrent evidence/approval tests remain open. No live changes. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-04C-02
+Verified CI 49150660993: 210 passed, 16 subtests, one warning; concurrent draft retry and three lesson validation tests passed. Added additive DiagnosticLessonLink table referencing generated session lessons, revision-protected draft link service, immutable association and retry test; updated isolated fixtures. New CI pending. Online intake lesson mapping, strict schemas, concurrent evidence/approval and live FK migration gates remain pending. No deployment. MasterDevLog unresolved.

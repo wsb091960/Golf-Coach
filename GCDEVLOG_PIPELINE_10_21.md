@@ -211,3 +211,6 @@ Added transactional autosave service and unregistered owner-only endpoint. Repla
 
 ### 2026-12-13 — GCIE-DIAG-03C-02
 Verified CI 49153528681: 246 passed, 16 subtests, one warning, 16.30 seconds. Implemented isolated ES module DiagnosticAutosave with 600ms provisional debounce, serialized queue, exact retry, revision acknowledgement, conflict/authorization/error stops and pending state notifications. Added four Node tests and CI execution. New CI pending. No template binding, persistent offline storage, conflict resolution UI or live API activation. Render backup/migration blocker and MasterDevLog unresolved. No deployment.
+
+### 2026-12-13 — GCIE-DIAG-03C-03
+Verified CI 49153705881: 246 Python passed, 16 subtests, 4 Node passed, no failures. Added gated template autosave binding, accessible status, evidence mapping for intake, ball flight, manual impact (reported), P checkpoints, local screen classifications and plan. Context not supplied by preview route; no live writes. Mapping test committed; new CI pending. Date, follow-up, identity selection, hydration, per-camera editing, conflict UI, invalid field status and offline recovery still pending. Local screen classifications provisional, not official TPI. Render backup/migration and MasterDevLog unresolved. No deployment.

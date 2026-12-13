@@ -3,6 +3,7 @@ from sqlalchemy import create_engine, event, inspect, select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from app.models import Student, CoachingSession
+from app.gcie.generated_models import SessionLesson
 from app.gcie.diagnostic_models import DiagnosticAssessment, DiagnosticEvidence, install_schema
 
 def test_additive_persistence(tmp_path):
@@ -15,7 +16,9 @@ def test_additive_persistence(tmp_path):
     with Session(engine) as db:
         db.add(Student(id="synthetic",first_name="Test"))
         db.commit()
+    SessionLesson.__table__.create(engine, checkfirst=True)
     install_schema(engine)
+    SessionLesson.__table__.create(engine, checkfirst=True)
     install_schema(engine)
     with Session(engine) as db:
         a=DiagnosticAssessment(student_id="synthetic")
@@ -32,5 +35,5 @@ def test_additive_persistence(tmp_path):
         with pytest.raises(IntegrityError):
             db.commit()
         db.rollback()
-    assert len(inspect(engine).get_table_names())==5
+    assert len(inspect(engine).get_table_names())==7
     engine.dispose()

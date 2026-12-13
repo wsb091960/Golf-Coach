@@ -65,4 +65,12 @@ def build_router(service, enabled):
     def read_link(request:Request,response:Response,assessment_id:str):
         return call(request,response,service.read_online_lesson,assessment_id)
 
+    @router.get("/students/{student_id}/drafts")
+    def drafts(request:Request,response:Response,student_id:str,limit:int=50):
+        return call(request,response,service.list_drafts,student_id,limit)
+
+    @router.get("/assessments/{assessment_id}/recovery")
+    def recover(request:Request,response:Response,assessment_id:str):
+        return call(request,response,service.recover,assessment_id)
+
     return router

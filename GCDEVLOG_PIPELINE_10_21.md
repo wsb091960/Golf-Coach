@@ -118,3 +118,6 @@ Added branch-specific GitHub Actions workflow diagnostic-regression.yml (commit 
 
 ### 2026-12-13 — GCIE-DIAG-03B-02B-01 verified regression
 Completed: GitHub Actions runs 49129614612 and 49129625320 both success. Latest job 151129422879 logs confirm 4 diagnostic route unit tests passed in 0.21s; full pytest 178 passed, 1 warning, 16 subtests passed in 11.01s. No failures to correct. Nonblocking Starlette/httpx and GitHub Actions Node deprecation warnings. Full HTTP middleware authorization and browser/device acceptance still outstanding; preview default off, synthetic only. Next 03B-02C predeployment HTTP authorization gate and Render Dev mobile acceptance. No deployment or production changes. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03B-02C HTTP acceptance gate
+Added tests/test_diagnostic_http.py at eeb560c3c30d1c1d40866df84ca815589a5c47a6: real owner middleware with isolated in-memory sessions; missing, malformed, expired, wrong-owner and valid cookies; disabled flag; browser redirect; same-origin and cross-origin POST denial; no-store headers. Template rendering stubbed. CI push run not yet returned; do not deploy until results verified. Render and production unchanged; MasterDevLog unresolved.

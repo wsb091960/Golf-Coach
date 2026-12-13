@@ -54,3 +54,22 @@ test("offline event retains pending edits and reconnect resumes",async()=>{
  const clean=new Event("beforeunload",{cancelable:true});events.dispatchEvent(clean);assert.equal(clean.defaultPrevented,false);
  detach();
 });
+
+test("explicit conflict review and rebase",async()=>{
+ const calls=[];
+ const c=new DiagnosticAutosave({assessmentId:"a",revision:1,fetcher:async(url,opts)=>{
+ if(url.endsWith("/recovery"))return {ok:true,json:async()=>({id:"a",revision:3,status:"draft",current_evidence:[]})};
+ const body=JSON.parse(opts.body);calls.push(body);return calls.length===1?{ok:false,status:409}:ok(body.revision+1);
+ }});
+ c.enqueue({entry_key:"one"});c.enqueue({entry_key:"two"});await c.flush();
+ await assert.rejects(c.resolveConflict(3,["keep_local","keep_server"]));
+ await c.reviewConflict();await c.resolveConflict(3,["keep_local","keep_server"]);
+ assert.equal(calls.length,2);assert.equal(calls[1].revision,3);assert.equal(calls[1].entry_key,"one");
+ assert.equal(c.state,"reload_required");assert.throws(()=>c.enqueue({entry_key:"three"}));
+});
+test("approved recovery cannot be overwritten",async()=>{
+ const c=new DiagnosticAutosave({assessmentId:"a",revision:1,fetcher:async(url)=>url.endsWith("/recovery")?{ok:true,json:async()=>({id:"a",revision:2,status:"approved",current_evidence:[]})}:{ok:false,status:409}});
+ c.enqueue({entry_key:"one"});await c.flush();await c.reviewConflict();
+ await assert.rejects(c.resolveConflict(2,["keep_local"]));assert.equal(c.hasUnsavedChanges(),true);
+ await c.resolveConflict(2,["keep_server"]);assert.equal(c.state,"reload_required");
+});

@@ -176,3 +176,17 @@ test("opaque recovery discovery excludes expired records",async()=>{
  now+=86400001;assert.deepEqual(await storage.listSlots(),[]);
  now=1000;assert.equal(await storage.get(slot),null);storage.close();
 });
+
+import {acquireRecoveryLock} from "../../app/static/js/diagnostic_recovery_lock.mjs";
+test("exclusive recovery lock rejects competing tab and unsupported browser",async()=>{
+ let held=false;
+ const locks={request:async(name,options,fn)=>{
+  if(held)return fn(null);
+  held=true;try{return await fn({name});}finally{held=false;}
+ }};
+ const release=await acquireRecoveryLock(locks);
+ await assert.rejects(acquireRecoveryLock(locks));
+ await assert.rejects(acquireRecoveryLock({}));
+ await release();
+ const next=await acquireRecoveryLock(locks);await next();
+});

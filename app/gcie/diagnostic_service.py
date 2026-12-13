@@ -51,3 +51,38 @@ class DiagnosticService:
             approve(db,assessment_id,revision,principal)
             db.expire_all()
             return self.snapshot(db,assessment_id)
+
+
+    def associate_online_lesson(self, principal, assessment_id, revision, lesson_id):
+        self.authorize(principal)
+        if type(revision) is not int or revision<1:
+            raise ValueError("Invalid revision")
+        if not isinstance(lesson_id,str) or not 1<=len(lesson_id)<=36:
+            raise ValueError("Invalid online lesson identifier")
+        from app.gcie.diagnostic_online import link_online_lesson
+        with self.session_factory() as db, db.begin():
+            link_online_lesson(db,assessment_id,revision,lesson_id)
+            db.expire_all()
+            return self.online_snapshot(db,assessment_id)
+
+    def online_snapshot(self, db, assessment_id):
+        from app.gcie.diagnostic_online import DiagnosticOnlineLessonLink
+        from app.intake.portal import IntakeLesson
+        result=self.snapshot(db,assessment_id)
+        link=db.get(DiagnosticOnlineLessonLink,assessment_id)
+        result["online_lesson"]=None
+        if link is not None:
+            lesson=db.get(IntakeLesson,link.lesson_id)
+            if lesson is None or lesson.session_id!=result["session_id"]:
+                raise ValueError("Invalid online lesson association")
+            result["online_lesson"]={"id":lesson.id,"submitted":bool(lesson.submitted)}
+        return result
+
+    def read_online_lesson(self, principal, assessment_id):
+        self.authorize(principal)
+        with self.session_factory() as db, db.begin():
+            if db.get_bind().dialect.name=="sqlite":
+                conn=db.connection()
+                if not conn.connection.driver_connection.in_transaction:
+                    conn.exec_driver_sql("BEGIN")
+            return self.online_snapshot(db,assessment_id)

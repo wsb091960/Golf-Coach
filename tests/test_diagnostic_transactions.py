@@ -58,3 +58,29 @@ def test_outer_rollback_and_restart(tmp_path):
         assert db.get(DiagnosticAssessment,"a").status=="draft"
         assert db.get(DiagnosticAssessment,"a").revision==2
     engine.dispose()
+
+
+def test_concurrent_draft_retry(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    engine=create_engine("sqlite:///"+str(tmp_path/"concurrent.db"),connect_args={"timeout":10})
+    Student.__table__.create(engine)
+    CoachingSession.__table__.create(engine)
+    install_schema(engine)
+    with Session(engine) as db:
+        db.add(Student(id="s"))
+        db.commit()
+    barrier=Barrier(2)
+    def submit():
+        with Session(engine) as db:
+            barrier.wait(timeout=5)
+            row=create_draft(db,"same-request","s")
+            result=row.id
+            db.commit()
+            return result
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures=[pool.submit(submit) for _ in range(2)]
+        assert [f.result(timeout=15) for f in futures]==["same-request"]*2
+    with Session(engine) as db:
+        assert db.scalar(select(func.count()).select_from(DiagnosticAssessment))==1
+    engine.dispose()

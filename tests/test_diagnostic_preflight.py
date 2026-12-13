@@ -19,7 +19,7 @@ def test_copy_rehearsal(tmp_path):
     engine.dispose()
     original=source.read_bytes()
     result=rehearse(source,dest)
-    assert len(result["added_tables"])==4
+    assert len(result["added_tables"])==5
     assert source.read_bytes()==original
     with sqlite3.connect(dest) as db:
         assert db.execute("select id from students").fetchall()==[("existing",)]

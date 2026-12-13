@@ -114,4 +114,8 @@ def build_router(service, enabled):
     def audit(request:Request,response:Response,assessment_id:str):
         return call(request,response,service.audit_history,assessment_id)
 
+    @router.post("/assessments/{assessment_id}/autosave")
+    def autosave(request:Request,response:Response,assessment_id:str,body:EvidenceBody):
+        return call(request,response,service.autosave,assessment_id,**body.model_dump())
+
     return router

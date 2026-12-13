@@ -24,7 +24,8 @@ class DiagnosticService:
 
     def read(self, principal, assessment_id):
         self.authorize(principal)
-        with self.session_factory() as db:
+        with self.session_factory() as db, db.begin():
+            self.begin_read(db)
             return self.snapshot(db,assessment_id)
 
     def create(self, principal, assessment_id, student_id, session_id=None):
@@ -86,3 +87,36 @@ class DiagnosticService:
                 if not conn.connection.driver_connection.in_transaction:
                     conn.exec_driver_sql("BEGIN")
             return self.online_snapshot(db,assessment_id)
+
+
+    @staticmethod
+    def begin_read(db):
+        if db.get_bind().dialect.name=="sqlite":
+            conn=db.connection()
+            if not conn.connection.driver_connection.in_transaction:
+                conn.exec_driver_sql("BEGIN")
+
+    def list_drafts(self, principal, student_id, limit=50):
+        self.authorize(principal)
+        if type(limit) is not int or not 1<=limit<=100:
+            raise ValueError("Invalid limit")
+        with self.session_factory() as db, db.begin():
+            self.begin_read(db)
+            validate_association(db,student_id)
+            rows=db.scalars(select(DiagnosticAssessment).where(
+                DiagnosticAssessment.student_id==student_id,
+                DiagnosticAssessment.status=="draft"
+            ).order_by(DiagnosticAssessment.updated_at.desc(),DiagnosticAssessment.id).limit(limit)).all()
+            return [dict(id=r.id,student_id=r.student_id,session_id=r.session_id,revision=r.revision,updated_at=r.updated_at.isoformat()+"Z") for r in rows]
+
+    def recover(self, principal, assessment_id):
+        self.authorize(principal)
+        with self.session_factory() as db, db.begin():
+            self.begin_read(db)
+            result=self.snapshot(db,assessment_id)
+            latest={}
+            for entry in result["evidence"]:
+                latest[entry["entry_key"]]=entry
+            result["current_evidence"]=list(latest.values())
+            result["editable"]=result["status"]=="draft"
+            return result

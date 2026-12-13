@@ -178,3 +178,6 @@ Added isolated DiagnosticService for owner-authorized create/read/save/approve, 
 
 ### 2026-12-13 — GCIE-DIAG-03A-05-02
 Verified CI 49151874382: 232 passed, 16 subtests, one warning. Reviewed existing auth middleware owner identity from validated session. Added diagnostic authorization adapter requiring trusted request.state.golf_owner matching configured owner and rejecting student state; six tests including spoofed header and missing config. New CI pending. No route registration, deployment or live migration. HTTP middleware integration, lesson services and actual backup remain pending. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-05-03
+Verified CI 49152008767: 238 passed, 16 subtests, one warning; all six authorization tests passed. Added owner-authorized online lesson association and read methods, revision/id validation, transaction-scoped linking, consistent SQLite read transaction, minimal lesson id/submitted metadata only. Added lifecycle test covering unauthorized, wrong student/session, missing lesson, invalid/stale revision, retry, reconnect and approved immutability. New CI pending. No video URLs, guest tokens or R2 keys exposed; no routes registered. Actual backup/migration gate and MasterDevLog unresolved. No deployment.

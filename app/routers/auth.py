@@ -128,6 +128,7 @@ def same_origin_mutation(request):
 
 class GolfOwnerAuthMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
+        request.state.diagnostic_preview_enabled = os.getenv('GCIE_DIAGNOSTIC_PREVIEW') == '1'
         request.state.golf_owner = None
         request.state.golf_student = None
         request.state.online_instruction_enabled = os.getenv('ONLINE_INSTRUCTION_ENABLED') == '1'

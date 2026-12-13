@@ -34,11 +34,26 @@ export function evidenceFor(name,read){
  }
  return null;
 }
-export function bindDiagnosticForm({form,status,assessmentId,revision,fetcher,delay}){
+export function attachRecovery(controller,events=globalThis.window){
+ if(!events)return ()=>{};
+ const online=()=>{void controller.retry();};
+ const offline=()=>{if(controller.hasUnsavedChanges()&&!controller.running&&["pending","offline"].includes(controller.state)){clearTimeout(controller.timer);controller.status("offline");}};
+ const leave=e=>{if(controller.hasUnsavedChanges()){e.preventDefault();e.returnValue="";}};
+ events.addEventListener("online",online);
+ events.addEventListener("offline",offline);
+ events.addEventListener("beforeunload",leave);
+ return ()=>{events.removeEventListener("online",online);events.removeEventListener("offline",offline);events.removeEventListener("beforeunload",leave);};
+}
+export function bindDiagnosticForm({form,status,assessmentId,revision,fetcher,delay,events=globalThis.window,retryButton}){
  const controller=new DiagnosticAutosave({assessmentId,revision,fetcher,delay,notify:({state,pending})=>{
+  if(retryButton)retryButton.hidden=state!=="offline";
   status.textContent=({saved:"All changes saved",pending:"Unsaved changes",saving:"Saving…",offline:"Connection interrupted — changes pending",conflict:"Revision conflict — review required",unauthorized:"Sign-in required — changes pending",error:"Save rejected — review required"})[state]+(pending?" ("+pending+")":"");
  }});
  const change=e=>{const name=e.target?.name;if(!name||!e.target.checkValidity())return;const evidence=evidenceFor(name,k=>form.elements.namedItem(k)?.value);if(evidence)controller.enqueue(evidence);};
  form.addEventListener("change",change);
+ const detach=attachRecovery(controller,events);
+ const retry=()=>{void controller.retry();};
+ retryButton?.addEventListener("click",retry);
+ controller.detach=()=>{detach();form.removeEventListener("change",change);retryButton?.removeEventListener("click",retry);};
  return controller;
 }

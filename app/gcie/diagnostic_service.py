@@ -54,6 +54,7 @@ class DiagnosticService:
             raise ValueError("Invalid revision")
         with self.session_factory() as db, db.begin():
             approve(db,assessment_id,revision,principal)
+            self.record_event(db,assessment_id,revision+1,"approved",principal)
             db.expire_all()
             return self.snapshot(db,assessment_id)
 

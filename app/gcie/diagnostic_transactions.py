@@ -64,7 +64,7 @@ def ensure_outer_transaction(db):
     if connection.dialect.name=="sqlite":
         raw=connection.connection.driver_connection
         if not raw.in_transaction:
-            connection.exec_driver_sql("BEGIN")
+            connection.exec_driver_sql("BEGIN IMMEDIATE")
 
 
 def link_session_lesson(db, assessment_id, expected_revision, lesson_id):

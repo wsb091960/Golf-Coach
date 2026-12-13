@@ -144,3 +144,24 @@ class DiagnosticService:
             result=self.snapshot(db,assessment_id)
             events=db.scalars(select(DiagnosticAuditEvent).where(DiagnosticAuditEvent.assessment_id==assessment_id).order_by(DiagnosticAuditEvent.revision)).all()
             return {"id":assessment_id,"revision":result["revision"],"status":result["status"],"events":[dict(revision=e.revision,action=e.action,actor=e.actor,created_at=e.created_at.isoformat()+"Z") for e in events]}
+
+
+    def autosave(self,principal,assessment_id,revision,entry_key,kind,origin,source,payload,protocol_id=None):
+        """Replay identical evidence at the same base revision without duplicating it."""
+        self.authorize(principal)
+        if type(revision) is not int or revision<1:
+            raise ValueError("Invalid revision")
+        with self.session_factory() as db, db.begin():
+            ensure_outer_transaction(db)
+            current=self.snapshot(db,assessment_id)
+            expected=dict(entry_key=entry_key,revision=revision+1,kind=kind,origin=origin,source=source,payload=payload,protocol_id=protocol_id)
+            if current["revision"]!=revision:
+                import json
+                canonical=lambda value: json.dumps(value,sort_keys=True,separators=(",",":"),allow_nan=False)
+                if any(canonical(e)==canonical(expected) for e in current["evidence"]):
+                    return dict(acknowledged_revision=revision+1,replayed=True,assessment=current)
+                raise ValueError("Revision conflict")
+            append_evidence(db,assessment_id,revision,entry_key,kind,origin,source,payload,protocol_id)
+            self.record_event(db,assessment_id,revision+1,"evidence_saved",principal)
+            db.expire_all()
+            return dict(acknowledged_revision=revision+1,replayed=False,assessment=self.snapshot(db,assessment_id))

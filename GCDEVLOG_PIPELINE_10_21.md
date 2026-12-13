@@ -129,3 +129,6 @@ This is the numbered continuation of the GCDevLog beginning at #10. These are ap
 
 ### 2026-12-13 — GCIE-DIAG-03B checkpoint
 Status: In Progress. Isolated responsive six-step HTML prototype committed at docs/prototypes/gcie_diag_03b.html on dev/gcie-diag-03b. Includes touch controls, responsive video layout, manual impact calculations, P1–P10 notes and 11 screen result fields. Synthetic data only; no persistence, live media, routes or deployment. 03A integration, device/browser and regression tests, official TPI scoring, autosave and MasterDevLog reconciliation remain outstanding.
+
+### 2026-12-13 — GCIE-DIAG-03B-01 checkpoint
+In Progress: integrated synthetic diagnostic preview template, owner-only GET route, default-off GCIE_DIAGNOSTIC_PREVIEW flag and gated sidebar link on dev/gcie-diag-03b. Added four parameterized/unit route gate cases; not executed. No real student lookup, writes, deployment or device acceptance. Remaining: 03A database dependency, full middleware/HTTP regression, mobile browser acceptance, and MasterDevLog reconciliation. Production unchanged.

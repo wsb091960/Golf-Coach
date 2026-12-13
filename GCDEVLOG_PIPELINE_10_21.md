@@ -142,3 +142,6 @@ Added diagnostic_validation.py and 11 test cases for student/session consistency
 
 ### 2026-12-13 — GCIE-DIAG-03A-04A partial integrity checkpoint
 Prior validation CI run 49130981159 completed success. Added smash and face-to-path consistency checks (provisional rounding tolerances 0.02 and 0.1 degrees), nested prohibited score/claim key rejection, unavailable checkpoint handling, six additional tests. New CI pending. Strict schemas, lesson association, duplicate prevention and transactional approval remain open; no deployment. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-04B transactional checkpoint
+Verified prior CI 49131077988: 204 passed, 16 subtests, one warning. Added internal draft creation with stable ID, optimistic revision compare-and-update, append-only evidence and approval transition with nested transaction; added lifecycle test. New CI pending. Caller must authenticate coach and manage outer transaction; SQLite rollback/concurrency and simultaneous duplicate retry still require testing; strict schemas and lesson association pending. No live database or deployment changes. MasterDevLog unresolved.

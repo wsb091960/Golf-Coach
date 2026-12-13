@@ -139,3 +139,6 @@ CI run 49130800614 job 151133170122 completed success: 187 passed, 16 subtests, 
 
 ### 2026-12-13 — GCIE-DIAG-03A-04 validation foundation
 Added diagnostic_validation.py and 11 test cases for student/session consistency, draft-only edits, evidence origin/source, local screening classification, pain stop, degree units, finite numeric bounds, P1–P10 and rejection of unverified score/diagnosis fields. Bounds are provisional sanity checks, not official TPI or device limits. CI pending. Remaining: strict per-kind payload schemas, derived metric consistency, lesson links, idempotency/concurrency, approval transaction enforcement, nested claim validation and integration with persistence. No live changes. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-04A partial integrity checkpoint
+Prior validation CI run 49130981159 completed success. Added smash and face-to-path consistency checks (provisional rounding tolerances 0.02 and 0.1 degrees), nested prohibited score/claim key rejection, unavailable checkpoint handling, six additional tests. New CI pending. Strict schemas, lesson association, duplicate prevention and transactional approval remain open; no deployment. MasterDevLog unresolved.

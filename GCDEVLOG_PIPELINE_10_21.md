@@ -181,3 +181,6 @@ Verified CI 49151874382: 232 passed, 16 subtests, one warning. Reviewed existing
 
 ### 2026-12-13 — GCIE-DIAG-03A-05-03
 Verified CI 49152008767: 238 passed, 16 subtests, one warning; all six authorization tests passed. Added owner-authorized online lesson association and read methods, revision/id validation, transaction-scoped linking, consistent SQLite read transaction, minimal lesson id/submitted metadata only. Added lifecycle test covering unauthorized, wrong student/session, missing lesson, invalid/stale revision, retry, reconnect and approved immutability. New CI pending. No video URLs, guest tokens or R2 keys exposed; no routes registered. Actual backup/migration gate and MasterDevLog unresolved. No deployment.
+
+### 2026-12-13 — GCIE-DIAG-03A-05-04
+Verified CI 49152131238 job 151201195346: 239 passed, 16 subtests, one warning. Added unregistered diagnostic API router factory with six endpoints, explicit feature gate, trusted coach identity, strict Pydantic bodies, no-store responses and generic conflict/not-found errors. Added isolated mocked HTTP boundary test. New CI pending. Real middleware CSRF/session integration, request size limits, validation error redaction, consistent recovery and actual backup/migration acceptance remain pending. No live activation. MasterDevLog unresolved.

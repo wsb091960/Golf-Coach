@@ -220,3 +220,6 @@ Verified CI 49153857733: 246 Python passed, 16 subtests, 5 Node passed, no failu
 
 ### 2026-12-13 — GCIE-DIAG-03C-05
 Verified CI 49153997410: 246 Python passed, 16 subtests, 6 Node passed, no failures. Added controller conflict review via authenticated recovery snapshot, explicit per-pending-edit keep_server/keep_local choices, pending edit change detection, revision rebase, approved record protection and reload-required state. Two Node tests committed; new CI pending. Choices apply to whole evidence entries, not field merges. Conflict review UI, form hydration and mobile acceptance remain pending; no silent overwrite. Render backup/migration and MasterDevLog unresolved. No deployment.
+
+### 2026-12-13 — GCIE-DIAG-03C-06
+Verified successful CI 49154128923 for conflict controller. Added isolated diagnostic_recovery ES module: student-scoped draft listing, identity and editable draft checks, latest evidence hydration including zero values, camera-specific checkpoints and pain-stop. Added Node test; new CI pending. No live route activation or student selector/template binding yet; major screen classification not represented by existing preview options and requires UI expansion before full hydration acceptance. Dates, conflict review UI, offline durability, Render backup/migration and MasterDevLog unresolved. No deployment.

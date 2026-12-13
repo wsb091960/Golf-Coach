@@ -151,3 +151,6 @@ CI run 49131214705 completed success: 205 passed, 16 subtests, one warning, 11.8
 
 ### 2026-12-13 — GCIE-DIAG-03A-04C rollback checkpoint
 Added explicit SQLite outer BEGIN before savepoints to avoid legacy driver savepoint release committing independently; atomic SQLite insert-on-conflict for stable draft IDs. Added rollback/restart regression for evidence and approval. Reviewed existing SessionLesson model (session_id only); lesson linkage still requires schema/service integration and separate online lesson review. Concurrent multi-connection tests, strict payload schemas and CI verification remain open. No deployment. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-04C-01
+Verified CI 49131431800: 206 passed, 16 subtests, one warning; rollback and restart passed. Added independent SQLite connection simultaneous draft retry test and generated SessionLesson student/session association validator with three tests. New CI pending. Persistent lesson FK, online intake lesson mapping, strict schemas and concurrent evidence/approval tests remain open. No live changes. MasterDevLog unresolved.

@@ -106,3 +106,18 @@ test("encrypted recovery rejects wrong scope, passphrase, tampering and expiry",
  await clearOffline(storage,"opaque-slot");
  assert.equal(await readOffline(storage,"opaque-slot",options),null);
 });
+
+import {IDBFactory} from "fake-indexeddb";
+import {openOfflineStorage,newOfflineSlot} from "../../app/static/js/diagnostic_offline_storage.mjs";
+test("encrypted IndexedDB persists across reopen and purges expired records",async()=>{
+ const factory=new IDBFactory();let now=1000;
+ const slot=newOfflineSlot(),options={owner:"coach",assessment:"a",passphrase:"synthetic test passphrase",pending:[{entry_key:"goal",payload:{goal:"synthetic"}}],now};
+ let store=await openOfflineStorage(factory,()=>now);
+ await assert.rejects(store.put(slot,{plaintext:"private"}));
+ await saveOffline(store,slot,options);store.close();
+ store=await openOfflineStorage(factory,()=>now);
+ assert.deepEqual(await readOffline(store,slot,options),options.pending);
+ now+=86400001;await store.purgeExpired();
+ now=1000;assert.equal(await store.get(slot),null);
+ await saveOffline(store,slot,options);await store.clear();assert.equal(await store.get(slot),null);store.close();
+});

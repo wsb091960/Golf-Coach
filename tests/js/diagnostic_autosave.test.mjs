@@ -28,3 +28,15 @@ test("authorization and conflicts preserve pending edits",async()=>{
  c.enqueue({entry_key:"one"});await c.flush();assert.equal(c.state,state);assert.equal(c.hasUnsavedChanges(),true);
  }
 });
+
+import {evidenceFor} from "../../app/static/js/diagnostic_form_binding.mjs";
+test("form mapping preserves evidence categories and zero values",()=>{
+ const values={club:"7 Iron",clubSpeed:"85",path:"0",start:"Left",curve:"None",screen0:"Pain — stop test",p5:"Observed",view:"Face on"};
+ const read=k=>values[k];
+ assert.equal(evidenceFor("path",read).payload.path_deg,0);
+ assert.equal(evidenceFor("path",read).origin,"reported");
+ assert.equal(evidenceFor("curve",read).payload.curvature,"straight");
+ assert.equal(evidenceFor("screen0",read).payload.pain,true);
+ assert.equal(evidenceFor("p5",read).entry_key,"p5_face_on");
+ assert.equal(evidenceFor("student",read),null);
+});

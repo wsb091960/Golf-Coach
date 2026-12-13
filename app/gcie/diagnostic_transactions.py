@@ -65,3 +65,24 @@ def ensure_outer_transaction(db):
         raw=connection.connection.driver_connection
         if not raw.in_transaction:
             connection.exec_driver_sql("BEGIN")
+
+
+def link_session_lesson(db, assessment_id, expected_revision, lesson_id):
+    from app.gcie.diagnostic_models import DiagnosticLessonLink
+    from app.gcie.diagnostic_validation import validate_session_lesson
+    ensure_outer_transaction(db)
+    with db.begin_nested():
+        assessment=db.get(DiagnosticAssessment,assessment_id)
+        if assessment is None or assessment.status!="draft":
+            raise ValueError("Draft assessment required")
+        validate_session_lesson(db,assessment.student_id,assessment.session_id,lesson_id)
+        existing=db.get(DiagnosticLessonLink,assessment_id)
+        if existing:
+            if existing.lesson_id!=lesson_id:
+                raise ValueError("Existing lesson link cannot be reassigned")
+            return existing
+        advance(db,assessment_id,expected_revision)
+        link=DiagnosticLessonLink(assessment_id=assessment_id,lesson_id=lesson_id)
+        db.add(link)
+        db.flush()
+        return link

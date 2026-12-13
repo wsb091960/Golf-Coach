@@ -1,5 +1,8 @@
 """Unregistered API factory; activation requires migration acceptance."""
 from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.routing import APIRoute
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from app.gcie.diagnostic_authorization import authenticated_coach
 
@@ -25,8 +28,42 @@ class EvidenceBody(RevisionBody):
 class LessonBody(RevisionBody):
     lesson_id:str=Field(min_length=1,max_length=36)
 
+MAX_BODY_BYTES=65536
+
+class PrivateDiagnosticRoute(APIRoute):
+    def get_route_handler(self):
+        handler=super().get_route_handler()
+        async def guarded(request):
+            headers={"Cache-Control":"no-store"}
+            if request.method not in {"GET","HEAD","OPTIONS"}:
+                length=request.headers.get("content-length")
+                if length is not None:
+                    try:
+                        size=int(length)
+                        if size<0:
+                            raise ValueError()
+                    except ValueError:
+                        return JSONResponse({"detail":"Invalid request length"},400,headers=headers)
+                    if size>MAX_BODY_BYTES:
+                        return JSONResponse({"detail":"Request too large"},413,headers=headers)
+                chunks=[]
+                total=0
+                async for chunk in request.stream():
+                    total+=len(chunk)
+                    if total>MAX_BODY_BYTES:
+                        return JSONResponse({"detail":"Request too large"},413,headers=headers)
+                    chunks.append(chunk)
+                request._body=b"".join(chunks)
+            try:
+                response=await handler(request)
+            except RequestValidationError:
+                return JSONResponse({"detail":"Invalid diagnostic request"},422,headers=headers)
+            response.headers["Cache-Control"]="no-store"
+            return response
+        return guarded
+
 def build_router(service, enabled):
-    router=APIRouter(prefix="/api/performance-diagnostic")
+    router=APIRouter(prefix="/api/performance-diagnostic",route_class=PrivateDiagnosticRoute)
     def call(request,response,operation,*args,**kwargs):
         response.headers["Cache-Control"]="no-store"
         if not enabled():

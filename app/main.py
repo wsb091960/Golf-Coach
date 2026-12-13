@@ -57,6 +57,8 @@ app.mount(
     name="static",
 )
 
+from app.routers.diagnostic_preview import router as diagnostic_preview_router
+app.include_router(diagnostic_preview_router)
 app.include_router(auth_router)
 app.include_router(online_instruction_router)
 app.include_router(public_home_router)

@@ -132,3 +132,6 @@ Status: In Progress. Isolated responsive six-step HTML prototype committed at do
 
 ### 2026-12-13 — GCIE-DIAG-03B-01 checkpoint
 In Progress: integrated synthetic diagnostic preview template, owner-only GET route, default-off GCIE_DIAGNOSTIC_PREVIEW flag and gated sidebar link on dev/gcie-diag-03b. Added four parameterized/unit route gate cases; not executed. No real student lookup, writes, deployment or device acceptance. Remaining: 03A database dependency, full middleware/HTTP regression, mobile browser acceptance, and MasterDevLog reconciliation. Production unchanged.
+
+### 2026-12-13 — GCIE-DIAG-03B-02 deployment gate
+Blocked: Render golf-coach-pr31-r2-dev tracks feature/r2-media-storage (auto-deploy off). GitHub comparison before this log commit shows diagnostic branch 90 ahead / 101 behind, diverged. No push workflow runs for prior checkpoint. Do not switch service branch or deploy stale source. Port diagnostic-only changes onto a fresh branch from current Render Dev, run full regression and authorization tests, then deploy verified integration. No deployment or environment changes made; MasterDevLog remains unresolved.

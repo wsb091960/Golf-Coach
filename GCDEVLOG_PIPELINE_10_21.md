@@ -166,3 +166,6 @@ Verified CI 49150971095: 212 passed, 16 subtests, one warning; online lesson per
 
 ### 2026-12-13 — GCIE-DIAG-03A-04C-05
 Verified CI 49151115128: 227 passed, 16 subtests, one warning. Added opt-in SQLite FK connection listener and foreign_key_check preflight; not activated on existing app engine. Changed diagnostic outer transaction to BEGIN IMMEDIATE when no active driver transaction. Added orphan FK and competing evidence/evidence and evidence/approval tests. New CI pending. Existing database backup/audit, startup integration and already-active transaction behavior remain acceptance gates. No deployment. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-04C-06
+Verified CI 49151256359: 230 passed, 16 subtests, one warning; FK orphan and competing transaction tests passed. Added copy-only SQLite migration rehearsal using read-only source and exclusive destination, integrity/FK checks, additive schema and optional intake link, synthetic preservation test. New CI pending. Actual Render Dev database snapshot unavailable in current workflow; backup/rehearsal on actual copy and startup/active transaction acceptance remain pending. No deployment or live mutation. MasterDevLog unresolved.

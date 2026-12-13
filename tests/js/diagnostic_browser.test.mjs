@@ -27,7 +27,19 @@ for(const [name,engine] of [["Chromium",chromium],["WebKit",webkit]])test(name+"
  storage.close();return slot;
  });
  await a.close();
- await b.evaluate(async()=>{window.release=await (await import("/diagnostic_recovery_lock.mjs")).acquireRecoveryLock();});
+ // Browser process teardown may release the lock asynchronously.
+ // Require eventual release within a bounded interval, never bypass contention.
+ await b.evaluate(async()=>{
+ const {acquireRecoveryLock}=await import("/diagnostic_recovery_lock.mjs");
+ const deadline=performance.now()+5000;
+ while(true){
+  try{window.release=await acquireRecoveryLock();return;}
+  catch(error){
+   if(error.message!=="Recovery active in another tab"||performance.now()>=deadline)throw error;
+   await new Promise(resolve=>setTimeout(resolve,100));
+  }
+ }
+ });
  assert.deepEqual(await b.evaluate(async slot=>{
  const storage=await (await import("/diagnostic_offline_storage.mjs")).openOfflineStorage();
  const result=await (await import("/diagnostic_offline.mjs")).readOffline(storage,slot,{owner:"coach",assessment:"a",passphrase:"synthetic browser passphrase"});

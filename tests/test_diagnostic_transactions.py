@@ -88,3 +88,32 @@ def test_concurrent_draft_retry(tmp_path):
     with Session(engine) as db:
         assert db.scalar(select(func.count()).select_from(DiagnosticAssessment))==1
     engine.dispose()
+
+
+def test_persistent_lesson_link(tmp_path):
+    from app.gcie.diagnostic_models import DiagnosticLessonLink
+    from app.gcie.diagnostic_transactions import link_session_lesson
+    engine=create_engine("sqlite:///"+str(tmp_path/"lesson.db"))
+    Student.__table__.create(engine)
+    CoachingSession.__table__.create(engine)
+    SessionLesson.__table__.create(engine)
+    install_schema(engine)
+    with Session(engine) as db:
+        db.add(Student(id="s"))
+        db.commit()
+        db.add(CoachingSession(id="session",student_id="s"))
+        db.commit()
+        db.add_all([SessionLesson(id="lesson",session_id="session",student_notes="",coach_notes=""),SessionLesson(id="wrong",session_id="other",student_notes="",coach_notes="")])
+        db.commit()
+        create_draft(db,"a","s","session")
+        db.commit()
+        with pytest.raises(ValueError):
+            link_session_lesson(db,"a",1,"wrong")
+        link_session_lesson(db,"a",1,"lesson")
+        db.commit()
+    with Session(engine) as db:
+        assert db.get(DiagnosticLessonLink,"a").lesson_id=="lesson"
+        assert db.get(DiagnosticAssessment,"a").revision==2
+        link_session_lesson(db,"a",1,"lesson")
+        assert db.scalar(select(func.count()).select_from(DiagnosticLessonLink))==1
+    engine.dispose()

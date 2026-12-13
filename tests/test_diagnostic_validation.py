@@ -64,3 +64,30 @@ def test_lesson_association(lesson_session,accepted):
     else:
         with pytest.raises(ValueError):
             validate_session_lesson(LessonDB(),"s","session","lesson")
+
+
+@pytest.mark.parametrize("kind,payload",[
+ ("intake",{"handicap_index":True}),
+ ("ball_flight",{"start_direction":"right"}),
+ ("ball_flight",{"start_direction":"right","curvature":"banana"}),
+ ("impact",{"club_speed_mph":"80"}),
+ ("checkpoint",{"position":"P4","frame":1.5}),
+ ("screen",{"notes":{"hidden":"claim"}}),
+ ("breakout",{"pain":"false"}),
+ ("intervention",{"unexpected":"value"}),
+ ("outcome",{"metric":"carry","baseline":100}),
+ ("impact",{}),
+])
+def test_strict_shape_rejects(kind,payload):
+    with pytest.raises(ValueError):
+        validate_evidence(DB(),"a",kind,"observed","coach",payload)
+
+@pytest.mark.parametrize("kind,payload",[
+ ("intake",{"handedness":"right","goal":"Improve contact"}),
+ ("ball_flight",{"start_direction":"right","curvature":"left"}),
+ ("checkpoint",{"position":"P4","frame":120,"fps":120}),
+ ("intervention",{"drill":"Alignment practice"}),
+ ("outcome",{"metric":"carry","unit":"yd","baseline":100,"followup":110}),
+])
+def test_strict_shape_accepts(kind,payload):
+    validate_evidence(DB(),"a",kind,"observed","coach",payload)

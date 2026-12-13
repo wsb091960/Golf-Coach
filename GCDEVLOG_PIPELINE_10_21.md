@@ -115,3 +115,6 @@ Critical. Fresh integration branch dev/gcie-diag-03b-integration from Render Dev
 
 ### 2026-12-13 — GCIE-DIAG-03B-02B test execution gate
 Added branch-specific GitHub Actions workflow diagnostic-regression.yml (commit 49e2c9a6af66db36468e2ae1fba15cdb62f62bb6) to install dependencies, run diagnostic unit authorization tests and full pytest suite against temporary SQLite. Immediate push-run query returned no runs; execution and results unverified. Full HTTP authorization and browser acceptance remain outstanding. No deployment or production changes. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03B-02B-01 verified regression
+Completed: GitHub Actions runs 49129614612 and 49129625320 both success. Latest job 151129422879 logs confirm 4 diagnostic route unit tests passed in 0.21s; full pytest 178 passed, 1 warning, 16 subtests passed in 11.01s. No failures to correct. Nonblocking Starlette/httpx and GitHub Actions Node deprecation warnings. Full HTTP middleware authorization and browser/device acceptance still outstanding; preview default off, synthetic only. Next 03B-02C predeployment HTTP authorization gate and Render Dev mobile acceptance. No deployment or production changes. MasterDevLog unresolved.

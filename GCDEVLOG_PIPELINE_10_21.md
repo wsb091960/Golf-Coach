@@ -250,3 +250,6 @@ Verified CI 49158824660: 246 Python, 16 subtests, 14 Node passed, zero failures.
 
 ### 2026-12-13 — GCIE-DIAG-03C-07F-02
 Checked exclusive lock regression run 49158956914. Added actual headless Chromium/WebKit browser acceptance test for two-tab lock contention, lock release on page close, encrypted IndexedDB reopen and cleanup. Added pinned Playwright 1.58.2 and browser installation to CI. New browser CI pending; does not establish actual iPad/Android compatibility, full DOM interface acceptance or application-wide logout protection. Final security acceptance remains open. Render backup/migration and MasterDevLog unresolved. No deployment or live database changes.
+
+### 2026-12-13 — GCIE-DIAG-03C-07F-03
+Verified CI 49159079352: 246 Python, 16 subtests, 15 Node passed; workflow failed at Playwright installation because Chromium unsupported on ubuntu26.04-x64. Browser tests did not execute. Pinned CI runner to ubuntu-24.04 for compatibility; rerun pending. No application code changes in this checkpoint. Full DOM acceptance, application-wide logout protection and physical-device acceptance remain open. Render backup/migration and MasterDevLog unresolved. No deployment or live database changes.

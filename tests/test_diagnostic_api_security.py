@@ -21,6 +21,7 @@ def test_real_middleware_security(monkeypatch):
     service=Mock()
     service.create.return_value={"id":"a"}
     service.audit_history.return_value={"events":[]}
+    service.recover.return_value={"id":"a","student_id":"s","status":"draft"}
     enabled=[True]
     app=FastAPI()
     app.add_middleware(auth.GolfOwnerAuthMiddleware)
@@ -31,6 +32,7 @@ def test_real_middleware_security(monkeypatch):
         for token in ("","bad","b"*64,"c"*64):
             client.cookies.set(auth.SESSION_COOKIE,token)
             assert client.get(url+"/a/audit").status_code==401
+            assert client.get(url+"/a/recovery-context").status_code==401
             assert client.post(url,json=body,headers={"origin":auth.public_origin()}).status_code==401
         client.cookies.set(auth.SESSION_COOKIE,"a"*64)
         assert client.post(url,json=body,headers={"origin":"https://other.example"}).status_code==403
@@ -38,7 +40,15 @@ def test_real_middleware_security(monkeypatch):
         service.audit_history.assert_not_called()
         enabled[0]=False
         assert client.get(url+"/a/audit").status_code==404
+        assert client.get(url+"/a/recovery-context").status_code==404
+        service.recover.assert_not_called()
         enabled[0]=True
+        context=client.get(url+"/a/recovery-context",headers={"X-Owner":"spoof@example.test"})
+        assert context.status_code==200
+        assert context.headers["cache-control"]=="no-store"
+        assert context.json()=={"owner":"coach@example.test","studentId":"s","assessmentId":"a"}
+        service.recover.return_value["status"]="approved"
+        assert client.get(url+"/a/recovery-context").status_code==409
         response=client.post(url,json=body,headers={"origin":auth.public_origin()})
         assert response.status_code==200
         assert response.headers["cache-control"]=="no-store"

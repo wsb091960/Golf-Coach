@@ -112,3 +112,6 @@ This is the numbered continuation of the GCDevLog beginning at #10. These are ap
 
 ### 2026-12-13 — GCIE-DIAG-03B-02A reconciliation
 Critical. Fresh integration branch dev/gcie-diag-03b-integration from Render Dev feature/r2-media-storage at 692d4ac9062e835c0592a9f91ab3de8422b99f59. Ported four diagnostic-only files and minimal wiring in main, auth and base template. GCIE-DIAG-03 mobile intake and GCIE-DIAG-04 automated video analysis remain critical; full specifications and prior checkpoints retained in dev/gcie-diag-03b and default-branch log. Preview remains owner-only, default off, synthetic only. Regression, browser and authorization execution pending; no Render changes. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03B-02B test execution gate
+Added branch-specific GitHub Actions workflow diagnostic-regression.yml (commit 49e2c9a6af66db36468e2ae1fba15cdb62f62bb6) to install dependencies, run diagnostic unit authorization tests and full pytest suite against temporary SQLite. Immediate push-run query returned no runs; execution and results unverified. Full HTTP authorization and browser acceptance remain outstanding. No deployment or production changes. MasterDevLog unresolved.

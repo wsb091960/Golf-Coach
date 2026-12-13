@@ -73,4 +73,8 @@ def build_router(service, enabled):
     def recover(request:Request,response:Response,assessment_id:str):
         return call(request,response,service.recover,assessment_id)
 
+    @router.get("/assessments/{assessment_id}/audit")
+    def audit(request:Request,response:Response,assessment_id:str):
+        return call(request,response,service.audit_history,assessment_id)
+
     return router

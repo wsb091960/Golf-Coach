@@ -33,6 +33,14 @@ export async function bindRecoveryPanel({panel,controller,studentId}){
   await controls.logout(true);slot.value="";pass.value="";review.replaceChildren();find("records").replaceChildren();
   say("Device recovery records removed. Sign out using the normal account controls.");
  });
+ action("logout",async()=>{
+  await authenticate();
+  if(!find("confirm").checked)throw new Error("Confirmation required");
+  if(controller.running||controller.hasUnsavedChanges())throw new Error("Save or resolve pending edits before sign out");
+  await controls.logout(true);
+  const form=document.createElement("form");form.method="POST";form.action="/logout";
+  document.body.append(form);form.submit();
+ });
  action("enable",async()=>{slot.value=await controls.enable(pass.value);say("Recovery enabled. Check checkpoint status before closing.");});
  action("unlock",async()=>{
   const recovered=await controls.unlock(slot.value,pass.value);

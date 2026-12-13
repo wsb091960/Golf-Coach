@@ -1,7 +1,7 @@
 name: Diagnostic consolidated regression
 on:
   push:
-    branches: [dev/gcie-diag-03b-integration]
+    branches: [dev/gcie-diag-03b-integration, dev/gcie-diag-03a]
 permissions:
   contents: read
 jobs:

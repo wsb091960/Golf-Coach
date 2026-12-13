@@ -133,3 +133,6 @@ User supplied screenshot of TPI Pro Golf Fitness & Screening Suite and requested
 
 ### 2026-12-13 — GCIE-DIAG-03A initial implementation
 Branch dev/gcie-diag-03a from current dev source. Added assessment, versioned protocol and revisioned evidence SQLAlchemy models; explicit additive schema installer, no startup wiring. Added file-backed SQLite persistence/idempotency/orphan rejection test with FK enforcement; enabled branch CI. Pending CI verification, service-layer student/session consistency, typed payload validation, approval immutability, live SQLite FK/backup migration gates, lesson association and autosave. No deployment or production changes. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-03 initial migration regression PASS
+CI run 49130800614 job 151133170122 completed success: 187 passed, 16 subtests, one nonblocking warning; dedicated preview tests 4 passed. New file-backed SQLite test verifies additive installation twice, existing synthetic student preservation, assessment/evidence retrieval in new session, orphan rejection with FK enabled. Does not yet test engine restart or full existing database migration/backup; live FK enforcement and service-layer integrity remain pending. Next 03A-04 validation and integrity. No deployment or live database changes. MasterDevLog unresolved.

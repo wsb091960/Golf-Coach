@@ -184,3 +184,6 @@ Verified CI 49152008767: 238 passed, 16 subtests, one warning; all six authoriza
 
 ### 2026-12-13 — GCIE-DIAG-03A-05-04
 Verified CI 49152131238 job 151201195346: 239 passed, 16 subtests, one warning. Added unregistered diagnostic API router factory with six endpoints, explicit feature gate, trusted coach identity, strict Pydantic bodies, no-store responses and generic conflict/not-found errors. Added isolated mocked HTTP boundary test. New CI pending. Real middleware CSRF/session integration, request size limits, validation error redaction, consistent recovery and actual backup/migration acceptance remain pending. No live activation. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-05-05
+Verified CI 49152231434: 240 passed, 16 subtests, one warning. Added consistent SQLite read transactions, owner-only student-scoped draft listing (bounded), recovery with latest evidence per entry key and full evidence history, editable status, two unregistered GET endpoints. Added synthetic reconnect/history/stale-write/approval lifecycle test. New CI pending. History covers evidence revisions, not complete event audit; pagination, idempotent autosave retries, client integration and real HTTP security remain pending. Actual Render backup/migration and MasterDevLog unresolved. No deployment.

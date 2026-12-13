@@ -35,5 +35,5 @@ def test_additive_persistence(tmp_path):
         with pytest.raises(IntegrityError):
             db.commit()
         db.rollback()
-    assert len(inspect(engine).get_table_names())==7
+    assert len(inspect(engine).get_table_names())==8
     engine.dispose()

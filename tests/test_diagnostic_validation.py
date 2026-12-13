@@ -32,3 +32,19 @@ def test_wrong_session():
 def test_approved_immutable():
     with pytest.raises(ValueError):
         validate_evidence(DB(),"approved","impact","measured","coach",{})
+
+@pytest.mark.parametrize("payload",[
+    {"club_speed_mph":80,"ball_speed_mph":112,"smash_factor":1.8},
+    {"club_speed_mph":0,"ball_speed_mph":0,"smash_factor":0},
+    {"path_deg":4,"face_deg":2,"face_to_path_deg":2},
+    {"nested":[{"official_score":12}]},
+])
+def test_inconsistent_or_unsupported(payload):
+    with pytest.raises(ValueError):
+        validate_evidence(DB(),"a","impact","measured","coach",payload)
+
+def test_consistent_impact():
+    validate_evidence(DB(),"a","impact","measured","coach",{"club_speed_mph":80,"ball_speed_mph":112,"smash_factor":1.4,"path_deg":4,"face_deg":2,"face_to_path_deg":-2})
+
+def test_unavailable_checkpoint():
+    validate_evidence(DB(),"a","checkpoint","unavailable","coach",{})

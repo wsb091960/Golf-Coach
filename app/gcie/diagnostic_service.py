@@ -1,6 +1,6 @@
 """Internal service only. No routes or live schema activation."""
 from sqlalchemy import select
-from app.gcie.diagnostic_models import DiagnosticAssessment, DiagnosticEvidence
+from app.gcie.diagnostic_models import DiagnosticAssessment, DiagnosticEvidence, DiagnosticAuditEvent
 from app.gcie.diagnostic_transactions import create_draft, append_evidence, approve, ensure_outer_transaction
 from app.gcie.diagnostic_validation import validate_association
 
@@ -32,7 +32,10 @@ class DiagnosticService:
         self.authorize(principal)
         with self.session_factory() as db, db.begin():
             ensure_outer_transaction(db)
+            existing=db.get(DiagnosticAssessment,assessment_id)
             create_draft(db,assessment_id,student_id,session_id)
+            if existing is None:
+                self.record_event(db,assessment_id,1,"created",principal)
             return self.snapshot(db,assessment_id)
 
     def save(self, principal, assessment_id, revision, entry_key, kind, origin, source, payload, protocol_id=None):
@@ -41,6 +44,7 @@ class DiagnosticService:
             raise ValueError("Invalid revision")
         with self.session_factory() as db, db.begin():
             append_evidence(db,assessment_id,revision,entry_key,kind,origin,source,payload,protocol_id)
+            self.record_event(db,assessment_id,revision+1,"evidence_saved",principal)
             db.expire_all()
             return self.snapshot(db,assessment_id)
 
@@ -62,7 +66,12 @@ class DiagnosticService:
             raise ValueError("Invalid online lesson identifier")
         from app.gcie.diagnostic_online import link_online_lesson
         with self.session_factory() as db, db.begin():
+            ensure_outer_transaction(db)
+            from app.gcie.diagnostic_online import DiagnosticOnlineLessonLink
+            existing=db.get(DiagnosticOnlineLessonLink,assessment_id)
             link_online_lesson(db,assessment_id,revision,lesson_id)
+            if existing is None:
+                self.record_event(db,assessment_id,revision+1,"lesson_linked",principal)
             db.expire_all()
             return self.online_snapshot(db,assessment_id)
 
@@ -120,3 +129,17 @@ class DiagnosticService:
             result["current_evidence"]=list(latest.values())
             result["editable"]=result["status"]=="draft"
             return result
+
+
+    @staticmethod
+    def record_event(db,assessment_id,revision,action,actor):
+        db.add(DiagnosticAuditEvent(assessment_id=assessment_id,revision=revision,action=action,actor=actor))
+        db.flush()
+
+    def audit_history(self,principal,assessment_id):
+        self.authorize(principal)
+        with self.session_factory() as db, db.begin():
+            self.begin_read(db)
+            result=self.snapshot(db,assessment_id)
+            events=db.scalars(select(DiagnosticAuditEvent).where(DiagnosticAuditEvent.assessment_id==assessment_id).order_by(DiagnosticAuditEvent.revision)).all()
+            return {"id":assessment_id,"revision":result["revision"],"status":result["status"],"events":[dict(revision=e.revision,action=e.action,actor=e.actor,created_at=e.created_at.isoformat()+"Z") for e in events]}

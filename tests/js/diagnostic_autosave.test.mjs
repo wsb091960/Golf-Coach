@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {DiagnosticAutosave} from "../../app/static/js/diagnostic_autosave.mjs";
+const ok=(revision,latest=revision)=>({ok:true,json:async()=>({acknowledged_revision:revision,assessment:{revision:latest,status:"draft"}})});
+test("serial saves advance revisions",async()=>{
+ const calls=[];
+ const c=new DiagnosticAutosave({assessmentId:"a",revision:1,fetcher:async(_,opts)=>{const b=JSON.parse(opts.body);calls.push(b);return ok(b.revision+1);}});
+ c.enqueue({entry_key:"one"});c.enqueue({entry_key:"two"});
+ await c.flush();
+ assert.deepEqual(calls.map(x=>x.revision),[1,2]);
+ assert.equal(c.state,"saved");assert.equal(c.hasUnsavedChanges(),false);
+});
+test("lost response retries identical request",async()=>{
+ const calls=[];
+ const c=new DiagnosticAutosave({assessmentId:"a",revision:1,fetcher:async(_,opts)=>{calls.push(opts.body);if(calls.length===1)throw Error("offline");return ok(2);}});
+ c.enqueue({entry_key:"one"});await c.flush();assert.equal(c.state,"offline");
+ await c.retry();assert.equal(calls[0],calls[1]);assert.equal(c.state,"saved");
+});
+test("newer server revision blocks queued writes",async()=>{
+ let calls=0;
+ const c=new DiagnosticAutosave({assessmentId:"a",revision:1,fetcher:async()=>{calls++;return ok(2,3);}});
+ c.enqueue({entry_key:"one"});c.enqueue({entry_key:"two"});await c.flush();
+ assert.equal(c.state,"conflict");assert.equal(calls,1);assert.equal(c.hasUnsavedChanges(),true);
+});
+test("authorization and conflicts preserve pending edits",async()=>{
+ for(const [status,state] of [[401,"unauthorized"],[403,"unauthorized"],[409,"conflict"],[422,"error"]]){
+ const c=new DiagnosticAutosave({assessmentId:"a",revision:1,fetcher:async()=>({ok:false,status})});
+ c.enqueue({entry_key:"one"});await c.flush();assert.equal(c.state,state);assert.equal(c.hasUnsavedChanges(),true);
+ }
+});

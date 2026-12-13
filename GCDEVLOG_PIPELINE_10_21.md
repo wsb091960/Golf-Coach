@@ -217,3 +217,6 @@ Verified CI 49153705881: 246 Python passed, 16 subtests, 4 Node passed, no failu
 
 ### 2026-12-13 — GCIE-DIAG-03C-04
 Verified CI 49153857733: 246 Python passed, 16 subtests, 5 Node passed, no failures. Added browser online/offline event recovery, manual retry, best-effort beforeunload warning and detachable event listeners; pending edits retained in memory, exact retry preserved. Added Node regression; new CI pending. Mobile OS termination/browser closure not protected; reconnect event not guaranteed, manual retry available. No durable offline storage or live activation. MasterDevLog and actual Render backup/migration unresolved. No deployment.
+
+### 2026-12-13 — GCIE-DIAG-03C-05
+Verified CI 49153997410: 246 Python passed, 16 subtests, 6 Node passed, no failures. Added controller conflict review via authenticated recovery snapshot, explicit per-pending-edit keep_server/keep_local choices, pending edit change detection, revision rebase, approved record protection and reload-required state. Two Node tests committed; new CI pending. Choices apply to whole evidence entries, not field merges. Conflict review UI, form hydration and mobile acceptance remain pending; no silent overwrite. Render backup/migration and MasterDevLog unresolved. No deployment.

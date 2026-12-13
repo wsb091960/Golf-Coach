@@ -109,3 +109,6 @@ This is the numbered continuation of the GCDevLog beginning at #10. These are ap
 2. Automatic capture and retrieval of saved coaching cases is authorized. Build model updates as versioned batches and evaluate them against held-out cases before using a new version.
 3. Preserve earlier GCDevLog numbers; cross-reference #4–5 rather than overwriting.
 4. Promote items through Planned → In Progress → Verification → Complete with implementation and validation evidence; capture coach corrections where provided, without requiring per-case sign-off for saved lessons or knowledge reuse.
+
+### 2026-12-13 — GCIE-DIAG-03B-02A reconciliation
+Critical. Fresh integration branch dev/gcie-diag-03b-integration from Render Dev feature/r2-media-storage at 692d4ac9062e835c0592a9f91ab3de8422b99f59. Ported four diagnostic-only files and minimal wiring in main, auth and base template. GCIE-DIAG-03 mobile intake and GCIE-DIAG-04 automated video analysis remain critical; full specifications and prior checkpoints retained in dev/gcie-diag-03b and default-branch log. Preview remains owner-only, default off, synthetic only. Regression, browser and authorization execution pending; no Render changes. MasterDevLog unresolved.

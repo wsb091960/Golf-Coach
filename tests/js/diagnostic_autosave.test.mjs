@@ -73,3 +73,18 @@ test("approved recovery cannot be overwritten",async()=>{
  await assert.rejects(c.resolveConflict(2,["keep_local"]));assert.equal(c.hasUnsavedChanges(),true);
  await c.resolveConflict(2,["keep_server"]);assert.equal(c.state,"reload_required");
 });
+
+import {listDrafts,recoverDraft,recoveredFields} from "../../app/static/js/diagnostic_recovery.mjs";
+test("student-scoped recovery restores zero and camera-specific evidence",async()=>{
+ const row={id:"a",student_id:"s",revision:4,status:"draft",editable:true,current_evidence:[{entry_key:"impact",payload:{path_deg:0,club_speed_mph:85}},{kind:"checkpoint",payload:{position:"P5",camera_view:"face_on",notes:"FO"}},{kind:"screen",payload:{screen_code:"pelvic_rotation",classification:"pain_stop"}}]};
+ const fetcher=async(url)=>({ok:true,json:async()=>url.endsWith("/drafts")?[row]:row});
+ assert.equal((await listDrafts("s",fetcher)).length,1);
+ await assert.rejects(listDrafts("other",fetcher));
+ const recovered=await recoverDraft("s","a",fetcher);
+ assert.equal(recoveredFields(recovered).path,0);
+ assert.equal(recoveredFields(recovered).p5,"");
+ assert.equal(recoveredFields(recovered,"face_on").p5,"FO");
+ assert.equal(recoveredFields(recovered).screen1,"Pain — stop test");
+ await assert.rejects(recoverDraft("other","a",fetcher));
+ await assert.rejects(recoverDraft("s","a",async()=>({ok:true,json:async()=>({...row,status:"approved",editable:false})})));
+});

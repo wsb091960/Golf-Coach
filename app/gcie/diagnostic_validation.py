@@ -72,3 +72,15 @@ def forbidden_claim(value):
     if isinstance(value,list):
         return any(forbidden_claim(v) for v in value)
     return False
+
+
+def validate_session_lesson(db, student_id, session_id, lesson_id):
+    """Validate generated session lesson ownership; online intake lessons are separate."""
+    from app.gcie.generated_models import SessionLesson
+    validate_association(db,student_id,session_id)
+    if not session_id or not lesson_id:
+        raise ValueError("Session and lesson required")
+    lesson=db.get(SessionLesson,lesson_id)
+    if lesson is None or lesson.session_id != session_id:
+        raise ValueError("Lesson does not belong to session")
+    return lesson

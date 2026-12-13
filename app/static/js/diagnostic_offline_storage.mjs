@@ -28,6 +28,7 @@ export async function openOfflineStorage(indexedDB=globalThis.indexedDB,now=()=>
  return {
   async put(slot,envelope){validateSlot(slot);validateEnvelope(envelope);await transact("readwrite",s=>s.put({envelope,expires:now()+86400000},slot));},
   async get(slot){validateSlot(slot);const record=await transact("readonly",s=>s.get(slot));return record&&record.expires>now()?record.envelope:null;},
+  async listSlots(){await this.purgeExpired();return transact("readonly",s=>s.getAllKeys());},
   async delete(slot){validateSlot(slot);await transact("readwrite",s=>s.delete(slot));},
   async purgeExpired(){await transact("readwrite",s=>{const cursor=s.openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(c){if(!Number.isFinite(c.value.expires)||c.value.expires<=now())c.delete();c.continue();}};});},
   async clear(){await transact("readwrite",s=>s.clear());},

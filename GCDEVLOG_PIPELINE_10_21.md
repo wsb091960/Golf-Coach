@@ -126,3 +126,6 @@ This is the numbered continuation of the GCDevLog beginning at #10. These are ap
 2. Automatic capture and retrieval of saved coaching cases is authorized. Build model updates as versioned batches and evaluate them against held-out cases before using a new version.
 3. Preserve earlier GCDevLog numbers; cross-reference #4–5 rather than overwriting.
 4. Promote items through Planned → In Progress → Verification → Complete with implementation and validation evidence; capture coach corrections where provided, without requiring per-case sign-off for saved lessons or knowledge reuse.
+
+### 2026-12-13 — GCIE-DIAG-03B checkpoint
+Status: In Progress. Isolated responsive six-step HTML prototype committed at docs/prototypes/gcie_diag_03b.html on dev/gcie-diag-03b. Includes touch controls, responsive video layout, manual impact calculations, P1–P10 notes and 11 screen result fields. Synthetic data only; no persistence, live media, routes or deployment. 03A integration, device/browser and regression tests, official TPI scoring, autosave and MasterDevLog reconciliation remain outstanding.

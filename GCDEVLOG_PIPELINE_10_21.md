@@ -157,3 +157,6 @@ Verified CI 49131431800: 206 passed, 16 subtests, one warning; rollback and rest
 
 ### 2026-12-13 — GCIE-DIAG-03A-04C-02
 Verified CI 49150660993: 210 passed, 16 subtests, one warning; concurrent draft retry and three lesson validation tests passed. Added additive DiagnosticLessonLink table referencing generated session lessons, revision-protected draft link service, immutable association and retry test; updated isolated fixtures. New CI pending. Online intake lesson mapping, strict schemas, concurrent evidence/approval and live FK migration gates remain pending. No deployment. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-04C-03
+Verified prior job 151197148590 test output: 211 passed, 16 subtests, one warning; persistent generated lesson link test passed. Added optional diagnostic_online module referencing actual intake_lessons model, explicit installer requiring existing intake table, draft-only revision-protected linkage and wrong-session rejection; synthetic persistence test committed. New CI pending. No upload route, R2, live database or deployment changes. Need verify optional model registration/startup behavior, FK enforcement, strict schemas, concurrent evidence/approval and authenticated integration. MasterDevLog unresolved.

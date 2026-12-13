@@ -163,3 +163,6 @@ Verified prior job 151197148590 test output: 211 passed, 16 subtests, one warnin
 
 ### 2026-12-13 — GCIE-DIAG-03A-04C-04
 Verified CI 49150971095: 212 passed, 16 subtests, one warning; online lesson persistence passed. Added provisional v1 typed allowlists for all eight evidence kinds, reject unknown/nested fields, invalid enums, nonfinite values, invalid frame indices, missing ball-flight and outcome pairs. Fifteen new tests committed; CI pending. Contract needs mobile/R10 mapping and source-specific validation; not official TPI scoring. Remaining FK enforcement, optional startup behavior, concurrent evidence/approval and authenticated integration. No deployment. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-04C-05
+Verified CI 49151115128: 227 passed, 16 subtests, one warning. Added opt-in SQLite FK connection listener and foreign_key_check preflight; not activated on existing app engine. Changed diagnostic outer transaction to BEGIN IMMEDIATE when no active driver transaction. Added orphan FK and competing evidence/evidence and evidence/approval tests. New CI pending. Existing database backup/audit, startup integration and already-active transaction behavior remain acceptance gates. No deployment. MasterDevLog unresolved.

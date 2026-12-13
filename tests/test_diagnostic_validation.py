@@ -48,3 +48,19 @@ def test_consistent_impact():
 
 def test_unavailable_checkpoint():
     validate_evidence(DB(),"a","checkpoint","unavailable","coach",{})
+
+
+@pytest.mark.parametrize("lesson_session,accepted",[("session",True),("other",False),(None,False)])
+def test_lesson_association(lesson_session,accepted):
+    from app.gcie.generated_models import SessionLesson
+    from app.gcie.diagnostic_validation import validate_session_lesson
+    class LessonDB:
+        def get(self,model,key):
+            if model is Student and key=="s": return SimpleNamespace()
+            if model is CoachingSession and key=="session": return SimpleNamespace(student_id="s")
+            if model is SessionLesson and key=="lesson" and lesson_session: return SimpleNamespace(session_id=lesson_session)
+    if accepted:
+        assert validate_session_lesson(LessonDB(),"s","session","lesson").session_id=="session"
+    else:
+        with pytest.raises(ValueError):
+            validate_session_lesson(LessonDB(),"s","session","lesson")

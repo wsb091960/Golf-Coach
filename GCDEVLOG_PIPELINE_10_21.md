@@ -214,3 +214,6 @@ Verified CI 49153528681: 246 passed, 16 subtests, one warning, 16.30 seconds. Im
 
 ### 2026-12-13 — GCIE-DIAG-03C-03
 Verified CI 49153705881: 246 Python passed, 16 subtests, 4 Node passed, no failures. Added gated template autosave binding, accessible status, evidence mapping for intake, ball flight, manual impact (reported), P checkpoints, local screen classifications and plan. Context not supplied by preview route; no live writes. Mapping test committed; new CI pending. Date, follow-up, identity selection, hydration, per-camera editing, conflict UI, invalid field status and offline recovery still pending. Local screen classifications provisional, not official TPI. Render backup/migration and MasterDevLog unresolved. No deployment.
+
+### 2026-12-13 — GCIE-DIAG-03C-04
+Verified CI 49153857733: 246 Python passed, 16 subtests, 5 Node passed, no failures. Added browser online/offline event recovery, manual retry, best-effort beforeunload warning and detachable event listeners; pending edits retained in memory, exact retry preserved. Added Node regression; new CI pending. Mobile OS termination/browser closure not protected; reconnect event not guaranteed, manual retry available. No durable offline storage or live activation. MasterDevLog and actual Render backup/migration unresolved. No deployment.

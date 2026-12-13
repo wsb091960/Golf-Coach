@@ -1,7 +1,10 @@
 import {openOfflineStorage} from "./diagnostic_offline_storage.mjs";
 import {recoveryControls} from "./diagnostic_recovery_controls.mjs";
+import {acquireRecoveryLock} from "./diagnostic_recovery_lock.mjs";
 export async function bindRecoveryPanel({panel,controller,studentId}){
- const storage=await openOfflineStorage();
+ const release=await acquireRecoveryLock();
+ let storage;
+ try{storage=await openOfflineStorage();}catch(error){await release();throw error;}
  const find=name=>panel.querySelector('[data-recovery="'+name+'"]');
  const status=find("status"),pass=find("pass"),slot=find("slot"),review=find("review");
  const say=message=>{status.textContent=message;};
@@ -30,6 +33,7 @@ export async function bindRecoveryPanel({panel,controller,studentId}){
  action("cleanup",async()=>{
   await authenticate();
   if(!find("confirm").checked)throw new Error("Confirmation required");
+  if(controller.running||controller.hasUnsavedChanges())throw new Error("Resolve pending edits first");
   await controls.logout(true);slot.value="";pass.value="";review.replaceChildren();find("records").replaceChildren();
   say("Device recovery records removed. Sign out using the normal account controls.");
  });
@@ -39,6 +43,7 @@ export async function bindRecoveryPanel({panel,controller,studentId}){
   if(controller.running||controller.hasUnsavedChanges())throw new Error("Save or resolve pending edits before sign out");
   await controls.logout(true);
   const form=document.createElement("form");form.method="POST";form.action="/logout";
+  storage.close();await release();
   document.body.append(form);form.submit();
  });
  action("enable",async()=>{slot.value=await controls.enable(pass.value);say("Recovery enabled. Check checkpoint status before closing.");});

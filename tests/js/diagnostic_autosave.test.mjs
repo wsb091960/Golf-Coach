@@ -145,3 +145,25 @@ test("offline controller checkpoint survives reopen and requires explicit review
  assert.equal(writes,1);assert.equal(await storage.get(slot),null);
  await next.detach();storage.close();
 });
+
+import {recoveryControls} from "../../app/static/js/diagnostic_recovery_controls.mjs";
+test("recovery lifecycle requires authenticated scope and explicit deletion",async()=>{
+ const storage=await openOfflineStorage(new IDBFactory());
+ const controller=new DiagnosticAutosave({assessmentId:"a",revision:1,fetcher:async()=>{throw Error("offline");}});
+ let context=null;
+ const controls=recoveryControls({controller,storage,studentId:"s",authenticate:async()=>context});
+ await assert.rejects(controls.enable("synthetic recovery passphrase"));
+ context={owner:"coach",studentId:"other",assessmentId:"a"};
+ await assert.rejects(controls.enable("synthetic recovery passphrase"));
+ context.studentId="s";
+ controller.enqueue({entry_key:"goal"});await controller.flush();
+ const slot=await controls.enable("synthetic recovery passphrase");
+ assert.ok(await storage.get(slot));
+ await assert.rejects(controls.discard(slot,false));
+ assert.ok(await storage.get(slot));
+ await controls.discard(slot,true);assert.equal(await storage.get(slot),null);
+ const second=await controls.enable("synthetic recovery passphrase");
+ await assert.rejects(controls.logout(false));
+ await controls.logout(true);assert.equal(await storage.get(second),null);
+ storage.close();
+});

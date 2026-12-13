@@ -148,3 +148,6 @@ Verified prior CI 49131077988: 204 passed, 16 subtests, one warning. Added inter
 
 ### 2026-12-13 — GCIE-DIAG-03A-04B regression verification
 CI run 49131214705 completed success: 205 passed, 16 subtests, one warning, 11.81 seconds; separate preview run 4 passed. Sequential transaction lifecycle verified. Remaining 04C gates: concurrent retries, outer rollback, strict payload schemas, lesson association, authenticated service integration. No live changes. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-04C rollback checkpoint
+Added explicit SQLite outer BEGIN before savepoints to avoid legacy driver savepoint release committing independently; atomic SQLite insert-on-conflict for stable draft IDs. Added rollback/restart regression for evidence and approval. Reviewed existing SessionLesson model (session_id only); lesson linkage still requires schema/service integration and separate online lesson review. Concurrent multi-connection tests, strict payload schemas and CI verification remain open. No deployment. MasterDevLog unresolved.

@@ -167,3 +167,12 @@ test("recovery lifecycle requires authenticated scope and explicit deletion",asy
  await controls.logout(true);assert.equal(await storage.get(second),null);
  storage.close();
 });
+
+test("opaque recovery discovery excludes expired records",async()=>{
+ let now=1000;const storage=await openOfflineStorage(new IDBFactory(),()=>now);
+ const slot=newOfflineSlot();
+ await saveOffline(storage,slot,{owner:"coach",assessment:"a",passphrase:"synthetic recovery passphrase",pending:[{entry_key:"goal"}],now});
+ assert.deepEqual(await storage.listSlots(),[slot]);
+ now+=86400001;assert.deepEqual(await storage.listSlots(),[]);
+ now=1000;assert.equal(await storage.get(slot),null);storage.close();
+});

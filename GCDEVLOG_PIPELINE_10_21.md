@@ -190,3 +190,6 @@ Verified CI 49152231434: 240 passed, 16 subtests, one warning. Added consistent 
 
 ### 2026-12-13 — GCIE-DIAG-03A-05-06
 Verified CI 49152370758: 241 passed, 16 subtests, one warning. Added additive audit event table and transaction-scoped service events for create, evidence save, online lesson link and approval; owner-only audit read endpoint. Updated schema count tests and added atomic rollback/approval/history test. New CI pending. Audit is service-level, not tamper-proof or retroactive; direct primitives and future supersession require coverage. Approval currently checks nonempty draft, not clinical or coaching evidence completeness. Actual backup/migration, real HTTP security and MasterDevLog unresolved. No deployment.
+
+### 2026-12-13 — GCIE-DIAG-03A-05-07
+CI 49152504080 failed: 241 passed, 1 failed, 16 subtests. Root cause missing approval audit event in service. Corrected atomic approval event write (d2987390). Added real GolfOwnerAuthMiddleware HTTP regression for invalid/expired/wrong-owner sessions, cross-origin mutation, disabled gate and authorized audit read. New consolidated CI pending; security acceptance not passed. Request size limits, validation error redaction and actual database migration remain pending. MasterDevLog unresolved. No deployment.

@@ -187,3 +187,6 @@ Verified CI 49152131238 job 151201195346: 239 passed, 16 subtests, one warning. 
 
 ### 2026-12-13 — GCIE-DIAG-03A-05-05
 Verified CI 49152231434: 240 passed, 16 subtests, one warning. Added consistent SQLite read transactions, owner-only student-scoped draft listing (bounded), recovery with latest evidence per entry key and full evidence history, editable status, two unregistered GET endpoints. Added synthetic reconnect/history/stale-write/approval lifecycle test. New CI pending. History covers evidence revisions, not complete event audit; pagination, idempotent autosave retries, client integration and real HTTP security remain pending. Actual Render backup/migration and MasterDevLog unresolved. No deployment.
+
+### 2026-12-13 — GCIE-DIAG-03A-05-06
+Verified CI 49152370758: 241 passed, 16 subtests, one warning. Added additive audit event table and transaction-scoped service events for create, evidence save, online lesson link and approval; owner-only audit read endpoint. Updated schema count tests and added atomic rollback/approval/history test. New CI pending. Audit is service-level, not tamper-proof or retroactive; direct primitives and future supersession require coverage. Approval currently checks nonempty draft, not clinical or coaching evidence completeness. Actual backup/migration, real HTTP security and MasterDevLog unresolved. No deployment.

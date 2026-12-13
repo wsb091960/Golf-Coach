@@ -4,6 +4,7 @@ from uuid import uuid4
 from sqlalchemy import String, Integer, DateTime, ForeignKey, JSON, CheckConstraint, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
+from app.gcie.generated_models import SessionLesson
 
 def new_id():
     return uuid4().hex
@@ -49,7 +50,13 @@ class DiagnosticEvidence(Base):
     payload: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
-DIAGNOSTIC_TABLES = [DiagnosticAssessment.__table__, DiagnosticProtocol.__table__, DiagnosticEvidence.__table__]
+class DiagnosticLessonLink(Base):
+    __tablename__ = "gcie_diagnostic_lesson_links"
+    assessment_id: Mapped[str] = mapped_column(ForeignKey("gcie_diagnostic_assessments.id", ondelete="RESTRICT"), primary_key=True)
+    lesson_id: Mapped[str] = mapped_column(ForeignKey("gcie_session_lessons.id", ondelete="RESTRICT"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+DIAGNOSTIC_TABLES = [DiagnosticAssessment.__table__, DiagnosticProtocol.__table__, DiagnosticEvidence.__table__, DiagnosticLessonLink.__table__]
 
 def install_schema(engine):
     """Add only diagnostic tables; caller must verify backup and FK enforcement."""

@@ -113,6 +113,14 @@ This is the numbered continuation of the GCDevLog beginning at #10. These are ap
 - Capture baseline and follow-up shot measurements, provenance, observed versus estimated values, screen results and breakouts, setup accommodations, exercises/drills, measurable targets and coach-approved interventions. Preserve raw evidence and existing data; evaluate comparable outcomes before GCIE learning claims.
 - Prototype demonstrated in Chat; database integration and implementation not yet verified.
 
+## #25 — GCIE-DIAG-04 — Automated Coach Assistant Video Analysis
+- Priority: HIGH / CRITICAL. Approved 2026-12-13. Status: Planned — pipeline. Development only; no production deployment.
+- Automatically queue private R2 lesson uploads for server-side analysis; support 10–15 approximately 30-second videos, capture-quality checks, retries, idempotency and student/lesson authorization.
+- 04A upload processing; 04B body landmark and club tracking (OpenCV, MediaPipe, validated club detector); 04C P1–P10 identification; 04D biomechanical measurements; 04E validated TPI swing characteristic detection; 04F automatic overlays; 04G comparable multi-swing consistency (including STUMPY); 04H mobile diagnostic intake integration; 04I GCIE preliminary assessment; 04J coach review/correction; 04K persistent evidence/outcomes; 04L coach-reviewed held-out validation.
+- Preserve PGA teaching hierarchy, GCIE-DIAG-01 ball-flight intake, DIAG-02 physical screening and DIAG-03 mobile diagnostic assessment. Distinguish observed, estimated and unavailable measurements; avoid inferring physical causes from video alone. Require coach approval before releasing instruction to students.
+- Store source video/frame references, capture quality, algorithm versions, findings, recurrence counts, coach corrections, interventions and follow-up outcomes. Keep media private in R2. Benchmark server cost, latency and accuracy; no unvalidated confidence probabilities or automatic learning claims.
+- Acceptance: synthetic upload-to-review workflow, authorization and retry tests, validated detection/overlay accuracy by camera view, smartphone/iPad review, and regression testing. Implementation not yet verified.
+
 ## Execution rules
 1. Status 'Planned — pipeline' means approved for future development, not completed.
 2. Automatic capture and retrieval of saved coaching cases is authorized. Build model updates as versioned batches and evaluate them against held-out cases before using a new version.

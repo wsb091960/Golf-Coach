@@ -136,3 +136,6 @@ Branch dev/gcie-diag-03a from current dev source. Added assessment, versioned pr
 
 ### 2026-12-13 — GCIE-DIAG-03A-03 initial migration regression PASS
 CI run 49130800614 job 151133170122 completed success: 187 passed, 16 subtests, one nonblocking warning; dedicated preview tests 4 passed. New file-backed SQLite test verifies additive installation twice, existing synthetic student preservation, assessment/evidence retrieval in new session, orphan rejection with FK enabled. Does not yet test engine restart or full existing database migration/backup; live FK enforcement and service-layer integrity remain pending. Next 03A-04 validation and integrity. No deployment or live database changes. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-04 validation foundation
+Added diagnostic_validation.py and 11 test cases for student/session consistency, draft-only edits, evidence origin/source, local screening classification, pain stop, degree units, finite numeric bounds, P1–P10 and rejection of unverified score/diagnosis fields. Bounds are provisional sanity checks, not official TPI or device limits. CI pending. Remaining: strict per-kind payload schemas, derived metric consistency, lesson links, idempotency/concurrency, approval transaction enforcement, nested claim validation and integration with persistence. No live changes. MasterDevLog unresolved.

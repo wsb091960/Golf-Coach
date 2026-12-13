@@ -193,3 +193,6 @@ Verified CI 49152370758: 241 passed, 16 subtests, one warning. Added additive au
 
 ### 2026-12-13 — GCIE-DIAG-03A-05-07
 CI 49152504080 failed: 241 passed, 1 failed, 16 subtests. Root cause missing approval audit event in service. Corrected atomic approval event write (d2987390). Added real GolfOwnerAuthMiddleware HTTP regression for invalid/expired/wrong-owner sessions, cross-origin mutation, disabled gate and authorized audit read. New consolidated CI pending; security acceptance not passed. Request size limits, validation error redaction and actual database migration remain pending. MasterDevLog unresolved. No deployment.
+
+### 2026-12-13 — GCIE-DIAG-03A-05-07A
+Verified CI 49152738319: 243 passed, 16 subtests, one warning; corrected atomic approval audit and real middleware security regression passed. Added route-scoped 64 KiB body limit (declared and streamed), generic validation errors and no-store headers; synthetic privacy regression committed. New CI pending. Limit selected provisionally for JSON evidence, not media uploads. Full security acceptance pending verification; actual Render backup/migration and MasterDevLog unresolved. No deployment.

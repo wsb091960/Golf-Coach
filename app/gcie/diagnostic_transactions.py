@@ -1,5 +1,6 @@
 """Internal persistence primitives; caller supplies authenticated coach and transaction."""
 from sqlalchemy import update, select
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from app.gcie.diagnostic_models import DiagnosticAssessment, DiagnosticEvidence, now
 from app.gcie.diagnostic_validation import validate_association, validate_evidence
 
@@ -13,8 +14,14 @@ def create_draft(db, assessment_id, student_id, session_id=None):
             raise ValueError("Identifier already associated")
         return existing
     row=DiagnosticAssessment(id=assessment_id,student_id=student_id,session_id=session_id)
-    db.add(row)
-    db.flush()
+    if db.get_bind().dialect.name == "sqlite":
+        db.execute(sqlite_insert(DiagnosticAssessment).values(id=assessment_id,student_id=student_id,session_id=session_id).on_conflict_do_nothing(index_elements=["id"]))
+        row=db.get(DiagnosticAssessment,assessment_id)
+        if (row.student_id,row.session_id)!=(student_id,session_id):
+            raise ValueError("Identifier already associated")
+    else:
+        db.add(row)
+        db.flush()
     return row
 
 def advance(db, assessment_id, expected_revision, **values):
@@ -29,6 +36,7 @@ def advance(db, assessment_id, expected_revision, **values):
 def append_evidence(db, assessment_id, expected_revision, entry_key, kind, origin, source, payload, protocol_id=None):
     if not isinstance(entry_key,str) or not 1 <= len(entry_key) <= 100:
         raise ValueError("Invalid entry key")
+    ensure_outer_transaction(db)
     with db.begin_nested():
         validate_evidence(db,assessment_id,kind,origin,source,payload,protocol_id)
         advance(db,assessment_id,expected_revision)
@@ -40,6 +48,7 @@ def append_evidence(db, assessment_id, expected_revision, entry_key, kind, origi
 def approve(db, assessment_id, expected_revision, coach):
     if not isinstance(coach,str) or not coach.strip() or len(coach)>255:
         raise ValueError("Authenticated coach required")
+    ensure_outer_transaction(db)
     with db.begin_nested():
         assessment=db.get(DiagnosticAssessment,assessment_id)
         if assessment is None:
@@ -48,3 +57,11 @@ def approve(db, assessment_id, expected_revision, coach):
         if db.scalar(select(DiagnosticEvidence.id).where(DiagnosticEvidence.assessment_id==assessment_id).limit(1)) is None:
             raise ValueError("Cannot approve empty assessment")
         advance(db,assessment_id,expected_revision,status="approved",approved_by=coach,approved_at=now())
+
+
+def ensure_outer_transaction(db):
+    connection=db.connection()
+    if connection.dialect.name=="sqlite":
+        raw=connection.connection.driver_connection
+        if not raw.in_transaction:
+            connection.exec_driver_sql("BEGIN")

@@ -27,3 +27,19 @@ def test_copy_rehearsal(tmp_path):
         rehearse(source,dest)
     with pytest.raises(ValueError):
         rehearse(source,source)
+
+
+def test_private_backup(tmp_path):
+    import stat
+    from app.gcie.diagnostic_preflight import secure_backup
+    source=tmp_path/"source.db"
+    backup=tmp_path/"backup.db"
+    with sqlite3.connect(source) as db:
+        db.execute("create table example (id integer)")
+        db.execute("insert into example values (1)")
+    secure_backup(source,backup)
+    assert stat.S_IMODE(backup.stat().st_mode)==0o600
+    with sqlite3.connect(backup) as db:
+        assert db.execute("select id from example").fetchall()==[(1,)]
+    with pytest.raises(FileExistsError):
+        secure_backup(source,backup)

@@ -20,5 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --package-lock=false fake-indexeddb@6.2.4
+      - run: npm install --no-save --package-lock=false fake-indexeddb@6.2.4 playwright@1.58.2
       - run: node --test tests/js/diagnostic_autosave.test.mjs
+
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node --test tests/js/diagnostic_browser.test.mjs

@@ -29,6 +29,7 @@ def validate_evidence(db, assessment_id, kind, origin, source, payload, protocol
         raise ValueError("Evidence requires source and object payload")
     if origin == "unavailable" and payload:
         raise ValueError("Unavailable evidence must not contain measurements")
+    validate_payload_shape(kind, origin, payload)
     if forbidden_claim(payload):
         raise ValueError("Unverified score or diagnosis not accepted")
     if protocol_id is not None and db.get(DiagnosticProtocol,protocol_id) is None:
@@ -84,3 +85,53 @@ def validate_session_lesson(db, student_id, session_id, lesson_id):
     if lesson is None or lesson.session_id != session_id:
         raise ValueError("Lesson does not belong to session")
     return lesson
+
+
+# Version 1 provisional internal evidence contract, not official TPI scoring.
+TEXT_FIELDS={
+    "intake":{"goal","handedness","monitor","notes","primary_miss"},
+    "ball_flight":{"start_direction","curvature","club","strike_location","notes"},
+    "impact":{"club","notes"},
+    "checkpoint":{"position","camera_view","video_id","notes"},
+    "screen":{"screen_code","classification","unit","notes"},
+    "breakout":{"screen_code","classification","unit","notes"},
+    "intervention":{"instruction","exercise","drill","notes"},
+    "outcome":{"metric","unit","notes"},
+}
+NUMERIC_FIELDS={
+    "intake":{"handicap_index":(-10,54)},
+    "impact":{"club_speed_mph":(0,300),"ball_speed_mph":(0,300),"path_deg":(-180,180),"face_deg":(-180,180),"aoa_deg":(-180,180),"dynamic_loft_deg":(-180,180),"smash_factor":(0,3),"face_to_path_deg":(-360,360),"spin_rate_rpm":(0,20000),"carry_yd":(0,500)},
+    "checkpoint":{"frame":(0,1000000),"fps":(1,1000)},
+    "screen":{"left_deg":(-360,360),"right_deg":(-360,360)},
+    "breakout":{"left_deg":(-360,360),"right_deg":(-360,360)},
+    "outcome":{"baseline":(-1000000,1000000),"followup":(-1000000,1000000)},
+}
+ENUM_FIELDS={"handedness":{"right","left","unknown"},"start_direction":{"left","straight","right","unknown"},"curvature":{"left","straight","right","unknown"},"camera_view":{"face_on","down_the_line","other"}}
+
+def validate_payload_shape(kind,origin,payload):
+    if origin=="unavailable":
+        if payload: raise ValueError("Unavailable evidence must be empty")
+        return
+    if not payload:
+        raise ValueError("Evidence payload required")
+    texts=TEXT_FIELDS[kind]
+    nums=NUMERIC_FIELDS.get(kind,{})
+    bools={"pain"} if kind in {"screen","breakout"} else set()
+    if set(payload)-texts-set(nums)-bools:
+        raise ValueError("Unknown evidence field")
+    for key,value in payload.items():
+        if key in texts:
+            if not isinstance(value,str) or not value.strip() or len(value)>4000:
+                raise ValueError("Invalid text field")
+            if key in ENUM_FIELDS and value not in ENUM_FIELDS[key]:
+                raise ValueError("Invalid categorical field")
+        elif key in nums:
+            number(value,*nums[key])
+            if key=="frame" and not isinstance(value,int):
+                raise ValueError("Frame must be integer")
+        elif not isinstance(value,bool):
+            raise ValueError("Invalid boolean")
+    if kind=="ball_flight" and not {"start_direction","curvature"}<=set(payload):
+        raise ValueError("Start direction and curvature required")
+    if kind=="outcome" and not {"metric","unit","baseline","followup"}<=set(payload):
+        raise ValueError("Comparable outcome measurements required")

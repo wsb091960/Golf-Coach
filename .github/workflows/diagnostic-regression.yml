@@ -1,0 +1,19 @@
+name: Diagnostic consolidated regression
+on:
+  push:
+    branches: [dev/gcie-diag-03b-integration]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:////tmp/gcie-diagnostic-test.db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt pytest httpx
+      - run: python -m pytest -q tests/test_diagnostic_preview.py
+      - run: python -m pytest -q

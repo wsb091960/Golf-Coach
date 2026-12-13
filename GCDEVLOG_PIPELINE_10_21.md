@@ -109,3 +109,15 @@ This is the numbered continuation of the GCDevLog beginning at #10. These are ap
 2. Automatic capture and retrieval of saved coaching cases is authorized. Build model updates as versioned batches and evaluate them against held-out cases before using a new version.
 3. Preserve earlier GCDevLog numbers; cross-reference #4–5 rather than overwriting.
 4. Promote items through Planned → In Progress → Verification → Complete with implementation and validation evidence; capture coach corrections where provided, without requiring per-case sign-off for saved lessons or knowledge reuse.
+
+### 2026-12-13 — GCIE-DIAG-03B-02A reconciliation
+Critical. Fresh integration branch dev/gcie-diag-03b-integration from Render Dev feature/r2-media-storage at 692d4ac9062e835c0592a9f91ab3de8422b99f59. Ported four diagnostic-only files and minimal wiring in main, auth and base template. GCIE-DIAG-03 mobile intake and GCIE-DIAG-04 automated video analysis remain critical; full specifications and prior checkpoints retained in dev/gcie-diag-03b and default-branch log. Preview remains owner-only, default off, synthetic only. Regression, browser and authorization execution pending; no Render changes. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03B-02B test execution gate
+Added branch-specific GitHub Actions workflow diagnostic-regression.yml (commit 49e2c9a6af66db36468e2ae1fba15cdb62f62bb6) to install dependencies, run diagnostic unit authorization tests and full pytest suite against temporary SQLite. Immediate push-run query returned no runs; execution and results unverified. Full HTTP authorization and browser acceptance remain outstanding. No deployment or production changes. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03B-02B-01 verified regression
+Completed: GitHub Actions runs 49129614612 and 49129625320 both success. Latest job 151129422879 logs confirm 4 diagnostic route unit tests passed in 0.21s; full pytest 178 passed, 1 warning, 16 subtests passed in 11.01s. No failures to correct. Nonblocking Starlette/httpx and GitHub Actions Node deprecation warnings. Full HTTP middleware authorization and browser/device acceptance still outstanding; preview default off, synthetic only. Next 03B-02C predeployment HTTP authorization gate and Render Dev mobile acceptance. No deployment or production changes. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03B-02C HTTP acceptance gate
+Added tests/test_diagnostic_http.py at eeb560c3c30d1c1d40866df84ca815589a5c47a6: real owner middleware with isolated in-memory sessions; missing, malformed, expired, wrong-owner and valid cookies; disabled flag; browser redirect; same-origin and cross-origin POST denial; no-store headers. Template rendering stubbed. CI push run not yet returned; do not deploy until results verified. Render and production unchanged; MasterDevLog unresolved.

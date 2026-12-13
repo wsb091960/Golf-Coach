@@ -121,3 +121,27 @@ test("encrypted IndexedDB persists across reopen and purges expired records",asy
  now=1000;assert.equal(await store.get(slot),null);
  await saveOffline(store,slot,options);await store.clear();assert.equal(await store.get(slot),null);store.close();
 });
+
+import {attachOfflineRecovery,reviewOfflineRecovery,stageOfflineReview} from "../../app/static/js/diagnostic_offline_binding.mjs";
+test("offline controller checkpoint survives reopen and requires explicit review",async()=>{
+ const factory=new IDBFactory(),slot=newOfflineSlot();
+ let storage=await openOfflineStorage(factory);
+ const options={storage,slot,owner:"coach",passphrase:"synthetic recovery passphrase",studentId:"s"};
+ const c=new DiagnosticAutosave({assessmentId:"a",revision:1,fetcher:async()=>{throw Error("offline");}});
+ const binding=attachOfflineRecovery(c,options);
+ c.enqueue({entry_key:"goal",payload:{goal:"synthetic"}});await c.flush();await binding.settled();
+ await binding.detach();storage.close();
+ storage=await openOfflineStorage(factory);options.storage=storage;
+ let writes=0;
+ const recovered=new DiagnosticAutosave({assessmentId:"a",revision:1,fetcher:async(url,opts)=>{
+ if(url.endsWith("/recovery"))return {ok:true,json:async()=>({id:"a",student_id:"s",revision:1,status:"draft",editable:true,current_evidence:[]})};
+ writes++;return ok(2);
+ }});
+ const review=await reviewOfflineRecovery(recovered,options);
+ assert.equal(writes,0);stageOfflineReview(recovered,review);
+ assert.equal(recovered.state,"conflict");assert.equal(writes,0);
+ const next=attachOfflineRecovery(recovered,options);
+ await recovered.reviewConflict();await recovered.resolveConflict(1,["keep_local"]);await next.settled();
+ assert.equal(writes,1);assert.equal(await storage.get(slot),null);
+ await next.detach();storage.close();
+});

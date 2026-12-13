@@ -175,3 +175,6 @@ Verified CI 49151494195: 231 passed, 16 subtests, one warning; synthetic copy-on
 
 ### 2026-12-13 — GCIE-DIAG-03A-05-01
 Added isolated DiagnosticService for owner-authorized create/read/save/approve, transaction-scoped commits, revision validation and recovery snapshots. Synthetic lifecycle test includes unauthorized operations, reconnect recovery, stale revision and approved immutability. CI pending. Principal must come from trusted existing middleware, never client input; no routes registered. Lesson link service methods, consistent read snapshots, HTTP authorization, source verification and actual Render backup/migration gate remain pending. MasterDevLog unresolved. No deployment.
+
+### 2026-12-13 — GCIE-DIAG-03A-05-02
+Verified CI 49151874382: 232 passed, 16 subtests, one warning. Reviewed existing auth middleware owner identity from validated session. Added diagnostic authorization adapter requiring trusted request.state.golf_owner matching configured owner and rejecting student state; six tests including spoofed header and missing config. New CI pending. No route registration, deployment or live migration. HTTP middleware integration, lesson services and actual backup remain pending. MasterDevLog unresolved.

@@ -7,7 +7,7 @@
 <h2>Encrypted offline recovery</h2><p>Optional. Keep the recovery code and passphrase privately. Recovery expires after 24 hours.</p>
 <label>Recovery passphrase<input data-recovery="pass" type="password" autocomplete="off" minlength="16"></label>
 <label>Recovery code<input data-recovery="slot" autocomplete="off" maxlength="32"></label>
-<button type="button" data-recovery="discover">Find device recovery records</button><label>Device recovery codes<select data-recovery="records"><option value="">Select a code</option></select></label><button type="button" data-recovery="cleanup">Clear device recovery before sign out</button><button type="button" data-recovery="enable">Enable recovery</button><button type="button" data-recovery="unlock">Unlock and review</button>
+<button type="button" data-recovery="discover">Find device recovery records</button><label>Device recovery codes<select data-recovery="records"><option value="">Select a code</option></select></label><button type="button" data-recovery="cleanup">Clear device recovery before sign out</button><button type="button" data-recovery="logout">Clear recovery and sign out</button><button type="button" data-recovery="enable">Enable recovery</button><button type="button" data-recovery="unlock">Unlock and review</button>
 <label><input type="checkbox" data-recovery="confirm">Confirm deletion of local recovery record</label>
 <button type="button" data-recovery="discard">Discard recovery</button><p data-recovery="status" role="status" aria-live="polite"></p><div data-recovery="review"></div></aside>
 {% endif %}<nav aria-label="Assessment steps"></nav><form autocomplete="off">

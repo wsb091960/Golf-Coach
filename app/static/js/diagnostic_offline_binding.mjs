@@ -5,16 +5,19 @@ export function attachOfflineRecovery(controller,{storage,slot,owner,passphrase,
  if(!owner||typeof passphrase!=="string"||passphrase.length<16)throw new Error("Explicit recovery unlock required");
  const options={owner,assessment:controller.assessmentId,passphrase};
  const original=controller.notify;
- let tail=Promise.resolve(),closed=false;
+ let tail=Promise.resolve(),closed=false,generation=0;
  function checkpoint(){
   if(closed)return tail;
+  const current=++generation;
+  onStatus("checkpoint_pending");
   const pending=JSON.parse(JSON.stringify([{revision:controller.revision,active:controller.active,queue:controller.queue}]));
   const has=controller.hasUnsavedChanges();
   tail=tail.catch(()=>{}).then(async()=>{
+   if(current!==generation)return;
    try{
-    if(has){await saveOffline(storage,slot,{...options,pending});onStatus("protected");}
-    else{await clearOffline(storage,slot);onStatus("cleared");}
-   }catch{onStatus("storage_error");}
+    if(has){await saveOffline(storage,slot,{...options,pending});if(current===generation)onStatus("protected");}
+    else{await clearOffline(storage,slot);if(current===generation)onStatus("cleared");}
+   }catch{if(current===generation)onStatus("storage_error");}
   });
   return tail;
  }

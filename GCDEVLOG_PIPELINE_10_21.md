@@ -145,3 +145,6 @@ Prior validation CI run 49130981159 completed success. Added smash and face-to-p
 
 ### 2026-12-13 — GCIE-DIAG-03A-04B transactional checkpoint
 Verified prior CI 49131077988: 204 passed, 16 subtests, one warning. Added internal draft creation with stable ID, optimistic revision compare-and-update, append-only evidence and approval transition with nested transaction; added lifecycle test. New CI pending. Caller must authenticate coach and manage outer transaction; SQLite rollback/concurrency and simultaneous duplicate retry still require testing; strict schemas and lesson association pending. No live database or deployment changes. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-04B regression verification
+CI run 49131214705 completed success: 205 passed, 16 subtests, one warning, 11.81 seconds; separate preview run 4 passed. Sequential transaction lifecycle verified. Remaining 04C gates: concurrent retries, outer rollback, strict payload schemas, lesson association, authenticated service integration. No live changes. MasterDevLog unresolved.

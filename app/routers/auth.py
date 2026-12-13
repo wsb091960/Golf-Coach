@@ -135,6 +135,7 @@ def same_origin_mutation(request):
 
 class GolfOwnerAuthMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
+        request.state.diagnostic_preview_enabled = os.getenv('GCIE_DIAGNOSTIC_PREVIEW') == '1'
         request.state.golf_owner = None
         token = request.cookies.get(SESSION_COOKIE, '')
         if re.fullmatch(r'[a-f0-9]{64}', token):

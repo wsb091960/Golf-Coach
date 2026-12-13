@@ -30,3 +30,31 @@ def test_transaction_lifecycle(tmp_path):
         with pytest.raises(ValueError):
             append_evidence(db,"a",3,"impact","impact","measured","test",{"club_speed_mph":82})
     engine.dispose()
+
+
+def test_outer_rollback_and_restart(tmp_path):
+    url="sqlite:///"+str(tmp_path/"rollback.db")
+    engine=create_engine(url)
+    Student.__table__.create(engine)
+    CoachingSession.__table__.create(engine)
+    install_schema(engine)
+    with Session(engine) as db:
+        db.add(Student(id="s"))
+        db.commit()
+        create_draft(db,"a","s")
+        db.commit()
+        append_evidence(db,"a",1,"impact","impact","measured","test",{"club_speed_mph":80})
+        db.rollback()
+    engine.dispose()
+    engine=create_engine(url)
+    with Session(engine) as db:
+        assert db.get(DiagnosticAssessment,"a").revision==1
+        assert db.scalar(select(func.count()).select_from(DiagnosticEvidence))==0
+        append_evidence(db,"a",1,"impact","impact","measured","test",{"club_speed_mph":80})
+        db.commit()
+        approve(db,"a",2,"coach")
+        db.rollback()
+    with Session(engine) as db:
+        assert db.get(DiagnosticAssessment,"a").status=="draft"
+        assert db.get(DiagnosticAssessment,"a").revision==2
+    engine.dispose()

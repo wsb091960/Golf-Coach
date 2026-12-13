@@ -121,3 +121,6 @@ Completed: GitHub Actions runs 49129614612 and 49129625320 both success. Latest 
 
 ### 2026-12-13 — GCIE-DIAG-03B-02C HTTP acceptance gate
 Added tests/test_diagnostic_http.py at eeb560c3c30d1c1d40866df84ca815589a5c47a6: real owner middleware with isolated in-memory sessions; missing, malformed, expired, wrong-owner and valid cookies; disabled flag; browser redirect; same-origin and cross-origin POST denial; no-store headers. Template rendering stubbed. CI push run not yet returned; do not deploy until results verified. Render and production unchanged; MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03B-02C-01
+Verified CI run 49129805616: 186 passed, including eight new HTTP middleware tests, 16 subtests, one nonblocking pytest warning. Template rendering stubbed in HTTP tests. PR #42 merged into feature/r2-media-storage at a53a06d0278df58c8b370f2cb34416b03d8076dc. Render Dev only: merged GCIE_DIAGNOSTIC_PREVIEW=1 into existing environment; deploy dep-dcfbs5s0916s73aiflgg initiated, last observed build_in_progress. Live health, owner login, actual template and mobile acceptance pending. No production changes. MasterDevLog unresolved.

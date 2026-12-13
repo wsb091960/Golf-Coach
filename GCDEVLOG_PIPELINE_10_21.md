@@ -256,3 +256,6 @@ Verified CI 49159079352: 246 Python, 16 subtests, 15 Node passed; workflow faile
 
 ### 2026-12-13 — GCIE-DIAG-03C-07F-04
 Checked corrected runner CI 49159234637: in_progress / null. Observed test output: No completed job logs yet. Browser acceptance requires successful execution, not merely installation. Full DOM acceptance, application-wide logout and physical-device acceptance remain open. Render backup/migration and MasterDevLog unresolved. No application changes or deployment.
+
+### 2026-12-13 — GCIE-DIAG-03C-07F-04 continued
+CI 49159234637 verified Ubuntu correction: 246 Python, 16 subtests, 15 Node passed; Chromium actual browser passed; WebKit failed on immediate lock acquisition after first tab close. Added bounded 5-second retry to browser test for asynchronous teardown, preserving fail-closed lock semantics. This changes test timing only, not runtime behavior; rerun required to establish eventual release. Full DOM, global logout, physical-device acceptance and Render backup/migration remain open. MasterDevLog unresolved. No deployment.

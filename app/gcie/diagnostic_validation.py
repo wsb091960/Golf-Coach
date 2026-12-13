@@ -29,7 +29,7 @@ def validate_evidence(db, assessment_id, kind, origin, source, payload, protocol
         raise ValueError("Evidence requires source and object payload")
     if origin == "unavailable" and payload:
         raise ValueError("Unavailable evidence must not contain measurements")
-    if any(k in payload for k in ("gfh","official_score","diagnosis","causal_claim")):
+    if forbidden_claim(payload):
         raise ValueError("Unverified score or diagnosis not accepted")
     if protocol_id is not None and db.get(DiagnosticProtocol,protocol_id) is None:
         raise ValueError("Unknown protocol")
@@ -45,7 +45,7 @@ def validate_evidence(db, assessment_id, kind, origin, source, payload, protocol
                 number(payload[key],-360,360)
                 if payload.get("unit") != "deg":
                     raise ValueError("Angle requires degrees")
-    if kind == "checkpoint" and payload.get("position") not in {f"P{i}" for i in range(1,11)}:
+    if origin != "unavailable" and kind == "checkpoint" and payload.get("position") not in {f"P{i}" for i in range(1,11)}:
         raise ValueError("Invalid P position")
     if kind == "impact":
         for key in ("club_speed_mph","ball_speed_mph"):
@@ -56,4 +56,19 @@ def validate_evidence(db, assessment_id, kind, origin, source, payload, protocol
             number(payload["smash_factor"],0,3)
         if "face_to_path_deg" in payload:
             number(payload["face_to_path_deg"],-360,360)
+    if kind == "impact":
+        if all(k in payload for k in ("club_speed_mph","ball_speed_mph","smash_factor")):
+            if payload["club_speed_mph"] <= 0 or abs(payload["ball_speed_mph"]/payload["club_speed_mph"]-payload["smash_factor"]) > 0.02:
+                raise ValueError("Inconsistent smash factor")
+        if all(k in payload for k in ("path_deg","face_deg","face_to_path_deg")):
+            if abs(payload["face_deg"]-payload["path_deg"]-payload["face_to_path_deg"]) > 0.1:
+                raise ValueError("Inconsistent face-to-path")
     return assessment
+
+
+def forbidden_claim(value):
+    if isinstance(value,dict):
+        return any(str(k).lower() in {"gfh","official_score","diagnosis","causal_claim"} or forbidden_claim(v) for k,v in value.items())
+    if isinstance(value,list):
+        return any(forbidden_claim(v) for v in value)
+    return False

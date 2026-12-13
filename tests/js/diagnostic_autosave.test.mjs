@@ -88,3 +88,21 @@ test("student-scoped recovery restores zero and camera-specific evidence",async(
  await assert.rejects(recoverDraft("other","a",fetcher));
  await assert.rejects(recoverDraft("s","a",async()=>({ok:true,json:async()=>({...row,status:"approved",editable:false})})));
 });
+
+import {sealOffline,openOffline,saveOffline,readOffline,clearOffline} from "../../app/static/js/diagnostic_offline.mjs";
+test("encrypted recovery rejects wrong scope, passphrase, tampering and expiry",async()=>{
+ const options={owner:"coach",assessment:"a",passphrase:"synthetic test passphrase",pending:[{entry_key:"goal",payload:{goal:"private synthetic note"}}],now:1000};
+ const envelope=await sealOffline(options);
+ assert.equal(JSON.stringify(envelope).includes("private synthetic note"),false);
+ assert.deepEqual(await openOffline({...options,envelope}),options.pending);
+ await assert.rejects(openOffline({...options,envelope,assessment:"b"}));
+ await assert.rejects(openOffline({...options,envelope,passphrase:"different test passphrase"}));
+ await assert.rejects(openOffline({...options,envelope,now:1000+86400001}));
+ const changed=structuredClone(envelope);changed.cipher[0]^=1;
+ await assert.rejects(openOffline({...options,envelope:changed}));
+ const map=new Map(),storage={put:(k,v)=>map.set(k,v),get:k=>map.get(k),delete:k=>map.delete(k)};
+ await saveOffline(storage,"opaque-slot",options);
+ assert.deepEqual(await readOffline(storage,"opaque-slot",options),options.pending);
+ await clearOffline(storage,"opaque-slot");
+ assert.equal(await readOffline(storage,"opaque-slot",options),null);
+});

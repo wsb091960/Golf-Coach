@@ -11,6 +11,7 @@ export class DiagnosticAutosave {
     this.notify({state,pending:this.queue.length+(this.active?1:0),revision:this.revision});
   }
   enqueue(evidence) {
+    if(this.state==="reload_required")throw new Error("Reload saved assessment before editing");
     this.queue.push(JSON.parse(JSON.stringify(evidence)));
     if (["conflict","offline","error","unauthorized"].includes(this.state)) {this.status(this.state);return;}
     if (this.running) {this.status("saving");return;}
@@ -20,7 +21,7 @@ export class DiagnosticAutosave {
   }
   async flush() {
     clearTimeout(this.timer);
-    if (this.running || ["conflict","unauthorized","error"].includes(this.state)) return;
+    if (this.running || ["conflict","unauthorized","error","reload_required"].includes(this.state)) return;
     this.running=true;
     try {
       while(this.active || this.queue.length) {

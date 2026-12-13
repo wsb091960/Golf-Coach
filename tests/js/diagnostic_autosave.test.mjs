@@ -40,3 +40,17 @@ test("form mapping preserves evidence categories and zero values",()=>{
  assert.equal(evidenceFor("p5",read).entry_key,"p5_face_on");
  assert.equal(evidenceFor("student",read),null);
 });
+
+import {attachRecovery} from "../../app/static/js/diagnostic_form_binding.mjs";
+test("offline event retains pending edits and reconnect resumes",async()=>{
+ const events=new EventTarget();let calls=0;
+ const c=new DiagnosticAutosave({assessmentId:"a",revision:1,fetcher:async()=>{calls++;return ok(2);}});
+ const detach=attachRecovery(c,events);
+ c.enqueue({entry_key:"one"});events.dispatchEvent(new Event("offline"));
+ assert.equal(c.state,"offline");assert.equal(calls,0);
+ const leave=new Event("beforeunload",{cancelable:true});events.dispatchEvent(leave);assert.equal(leave.defaultPrevented,true);
+ events.dispatchEvent(new Event("online"));await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(c.state,"saved");assert.equal(calls,1);
+ const clean=new Event("beforeunload",{cancelable:true});events.dispatchEvent(clean);assert.equal(clean.defaultPrevented,false);
+ detach();
+});

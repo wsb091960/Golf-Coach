@@ -1,5 +1,7 @@
 """Rehearse additive diagnostic migration on a new SQLite copy only."""
 import sqlite3
+import os
+from contextlib import closing
 from pathlib import Path
 from sqlalchemy import create_engine, inspect
 from app.gcie.diagnostic_fk import enable_foreign_keys, verify_foreign_keys
@@ -10,12 +12,7 @@ def rehearse(source, destination):
     destination=Path(destination).resolve()
     if not source.is_file() or source==destination:
         raise ValueError("Existing source and distinct destination required")
-    with destination.open("xb"):
-        pass
-    from contextlib import closing
-    with closing(sqlite3.connect(source.as_uri()+"?mode=ro",uri=True)) as src:
-        with closing(sqlite3.connect(destination)) as dst:
-            src.backup(dst)
+    secure_backup(source,destination)
     engine=create_engine("sqlite:///"+str(destination))
     try:
         enable_foreign_keys(engine)
@@ -37,3 +34,23 @@ def rehearse(source, destination):
         return {"existing_tables":sorted(before),"added_tables":sorted(after-before)}
     finally:
         engine.dispose()
+
+
+def secure_backup(source,destination):
+    """Create a separate private SQLite online backup; never overwrite."""
+    source=Path(source).resolve()
+    destination=Path(destination).absolute()
+    if not source.is_file() or source==destination.resolve():
+        raise ValueError("Existing source and distinct destination required")
+    fd=os.open(destination,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+    os.close(fd)
+    try:
+        with closing(sqlite3.connect(source.as_uri()+"?mode=ro",uri=True)) as src:
+            with closing(sqlite3.connect(destination)) as dst:
+                src.backup(dst)
+                if dst.execute("PRAGMA integrity_check").fetchall()!=[("ok",)]:
+                    raise RuntimeError("Backup integrity check failed")
+    except BaseException:
+        destination.unlink(missing_ok=True)
+        raise
+    return destination

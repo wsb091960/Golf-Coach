@@ -56,7 +56,17 @@ class DiagnosticLessonLink(Base):
     lesson_id: Mapped[str] = mapped_column(ForeignKey("gcie_session_lessons.id", ondelete="RESTRICT"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
-DIAGNOSTIC_TABLES = [DiagnosticAssessment.__table__, DiagnosticProtocol.__table__, DiagnosticEvidence.__table__, DiagnosticLessonLink.__table__]
+class DiagnosticAuditEvent(Base):
+    __tablename__ = "gcie_diagnostic_audit_events"
+    __table_args__ = (UniqueConstraint("assessment_id","revision"),)
+    id: Mapped[str] = mapped_column(String(64),primary_key=True,default=new_id)
+    assessment_id: Mapped[str] = mapped_column(ForeignKey("gcie_diagnostic_assessments.id",ondelete="RESTRICT"),index=True)
+    revision: Mapped[int] = mapped_column(Integer)
+    action: Mapped[str] = mapped_column(String(30))
+    actor: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime,default=now)
+
+DIAGNOSTIC_TABLES = [DiagnosticAuditEvent.__table__, DiagnosticAssessment.__table__, DiagnosticProtocol.__table__, DiagnosticEvidence.__table__, DiagnosticLessonLink.__table__]
 
 def install_schema(engine):
     """Add only diagnostic tables; caller must verify backup and FK enforcement."""

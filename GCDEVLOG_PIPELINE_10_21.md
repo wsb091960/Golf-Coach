@@ -172,3 +172,6 @@ Verified CI 49151256359: 230 passed, 16 subtests, one warning; FK orphan and com
 
 ### 2026-12-13 — GCIE-DIAG-03A-04C-07
 Verified CI 49151494195: 231 passed, 16 subtests, one warning; synthetic copy-only migration rehearsal passed. Render connector lacks disk snapshot and shell access; actual backup remains blocked pending authorized Render dashboard shell. Do not expose database through HTTP or GitHub. Use SQLite online backup to private disk with restrictive permissions, integrity check and separate migration rehearsal; no production or live mutation. MasterDevLog unresolved.
+
+### 2026-12-13 — GCIE-DIAG-03A-05-01
+Added isolated DiagnosticService for owner-authorized create/read/save/approve, transaction-scoped commits, revision validation and recovery snapshots. Synthetic lifecycle test includes unauthorized operations, reconnect recovery, stale revision and approved immutability. CI pending. Principal must come from trusted existing middleware, never client input; no routes registered. Lesson link service methods, consistent read snapshots, HTTP authorization, source verification and actual Render backup/migration gate remain pending. MasterDevLog unresolved. No deployment.

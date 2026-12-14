@@ -196,3 +196,6 @@ Added scoped results reader c61a3bd, explicit owner-only Dev GET endpoint 425914
 
 ### GCIE-DIAG-04A-08B
 Both CI runs 49229050933 and 49229056343 passed. PR50 merged into Dev at e00f5b1; Render deployment dep-dcfp043l550s739tqra0 initiated. Pending owner 04A-07B queue acceptance, live browser panel and device checks, full HTTP authorization verification, visual orientation and retry controls. MasterDevLog location unresolved. No production changes.
+
+### GCIE-DIAG-04A-08B — Owner device acceptance
+Owner reported 18/21 checks passed, 0 reported failures: Chromebook, iPad, Android each 6/7. Panel, four-video selector, refresh, status, existing playback, layout/navigation passed on all three. Onform and P1–P10 controls unconfirmed on all three; carry into 04A-09. Integrated 04A-07B four-job/two-result acceptance remains unconfirmed. Core UI device acceptance passed, full acceptance pending. MasterDevLog synchronization unresolved. No production changes.

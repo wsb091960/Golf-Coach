@@ -150,3 +150,6 @@ On release commit 4d65a838bc0099176bf864dd6fb8ab29d661fb1f, all three fresh GitH
 
 #### GC-CALENDAR-05E-05 · Production shell acceptance
 Owner supplied shell screenshots: /var/data/golf_coach.db 39.38 MB; integrity OK; 10 foreign-key violations (online_submissions 6, online_student_invites 1, swing_analyses 3). Private backup /var/data/backups/pre-calendar-20261214-050136.db integrity OK, reference tuples match, SHA256 generated, BACKUP VERIFIED True. Read-only scheduling query returned 2 eligible rows, 2 unique keys, zero duplicates. Existing violations remain unresolved; no data repair or deployment performed. Conditional owner deployment approval received; credentials and final safety checks pending. MasterDevLog location outstanding.
+
+#### GC-CALENDAR-05E-05 activation hotfix
+Production merge e41a412 deployed live, but owner shell confirmed Calendar disabled because Render runtime service name is wsbco-golf-coach rather than Golf-Coach. All other displayed gates passed. Correct exact name and pin regression fixture to observed runtime value; retain all other security gates. Live acceptance pending; MasterDevLog not located.

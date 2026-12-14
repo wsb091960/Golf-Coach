@@ -145,3 +145,9 @@ Render Dev dep-dcfm6obl550s739kn04g at b794258c verified private Google event cr
 
 ### 2026-12-13 Pacific — GC-CALENDAR-04 device test ready
 Dev deployment dep-dcfmat3l550s739l654g confirmed Calendar Test Golfer (f7b95a), four unbooked 30-minute times on Dec 22 and 23 at 10 am and 2 pm Pacific, and scoped student access until Dec 20 at 7:43 pm Pacific unless revoked or replaced. No calendar event created. Coach deep link selects only an authorized listed lesson. Removed the temporary seed after verification. Local duplicate-install and private-link check passed with Google mocked. 213 Python and 19 Node tests passed. Chromebook, iPad and Android acceptance by William remains pending. No production changes.
+
+### GCIE-DIAG-04A-02
+Development queue foundation committed on dev/gcie-diag-04a-queue based on feature/r2-media-storage. Separate SQLite queue, unique video/revision, serialized claim, lease recovery, bounded retry, token fencing. Tests authored but not executed. Ownership validation at caller, persistent disk path wiring, worker, lease renewal, upload hooks, UI and deployment remain pending. 04A-01B owner screenshot verified four video records and existence, R2 enabled, FFmpeg/FFprobe present; exact metadata pending. MasterDevLog not located. No production changes.
+
+### GCIE-DIAG-04A-02B
+Added development-only queue factory with exact Render service guard and mounted disk check, separate database at /opt/render/project/src/app/data/video_analysis_queue.db. Dedicated GitHub Actions queue regression workflow committed. Live initialization, worker integration and test acceptance pending. No production deployment. MasterDevLog location unresolved.

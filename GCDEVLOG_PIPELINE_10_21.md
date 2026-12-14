@@ -217,3 +217,6 @@ Owner screenshot confirms live post-restart coach panel FO1 processed, attempts 
 
 ### GCIE-DIAG-04A-10D-01 — P-position defect
 Owner reports no P-positions work in live Dev Coaching Analysis. Mark functional acceptance failed; distinguish absent checkpoint data from broken controls before repair. Preserve successful processing and persistence acceptance. Onform functional acceptance pending. MasterDevLog synchronization outstanding. No production changes.
+
+### GCIE-DIAG-04A-10D-01 — Diagnostic evidence
+Owner screenshot shows dedicated P-position tab, P4 highlighted and selected heading P4, blank timing/frame and biomechanical fields, manual source. Selection visually works; automatic data absent. P10 partially clipped at current viewport. Manual capture/save and pose candidate detection not verified. Do not fabricate checkpoint values. MasterDevLog pending; no production changes.

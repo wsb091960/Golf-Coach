@@ -153,3 +153,7 @@ Owner supplied shell screenshots: /var/data/golf_coach.db 39.38 MB; integrity OK
 
 #### GC-CALENDAR-05E-05 activation hotfix
 Production merge e41a412 deployed live, but owner shell confirmed Calendar disabled because Render runtime service name is wsbco-golf-coach rather than Golf-Coach. All other displayed gates passed. Correct exact name and pin regression fixture to observed runtime value; retain all other security gates. Live acceptance pending; MasterDevLog not located.
+
+
+### GCIE-DIAG-04A-01 — Source audit (2026-12-13 Pacific)
+Status: In progress; source audit complete, live Dev verification pending. Existing SessionVideo, SwingAnalysis, SwingCheckpoint, CoachingSession and Student models support reuse. app/routers/videos.py and app/video_store.py use local session media (app/media/session_videos); online lesson R2 is a distinct source. Require both storage adapters, explicit student/session equality, exclude observation placeholders and link-only media from automatic processing. Owner screenshot shows two DTL and two FO players (11,11,9,9 seconds displayed); original bytes, actual FPS, persistence and database associations not verified. No live database access via connector; no production changes. MasterDevLog location remains unverified.

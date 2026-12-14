@@ -5,6 +5,7 @@
   <p>Google Calendar · Development · Owner only</p>
   {% if connected %}
   <h2>Connected</h2>
+  {% if request.app.state.video_intake_enabled %}<a class="btn" href="/coach-calendar/lessons">Schedule video lessons</a>{% endif %}
   <p>Owner and Calendar access last verified {{ verified }}.</p>
   <p>Refresh the saved connection to check that Google still grants access.</p>
   {% else %}

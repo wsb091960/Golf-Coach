@@ -136,3 +136,6 @@ Approved planning priority: high-FPS R2 video ingestion with PyAV/FFmpeg/OpenCV,
 
 ### 2026-12-13 — GC-CALENDAR-02H user authorization acceptance
 Coach supplied live Dev screenshot showing Connected, owner and Calendar access verified 2026-12-14 03:15 UTC, then confirmed Connected after refresh and authorized proceeding. Next: verify app-originated synthetic appointment create, reschedule, cancel, read-back and student/coach authorization; no actual event operation verified in this chat. Continue existing Calendar Work branch to avoid conflicting changes. Development only; production unchanged. MasterDevLog not independently located in this chat.
+
+### 2026-12-13 — GC-CALENDAR-03 · Dev lesson scheduling
+02H accepted by coach after refresh. Dev only, primary Google Calendar. Owner chooses a video lesson, offers 30-minute Pacific times and manages the appointment. Seven-day bearer links are scoped to one lesson and independent of upload completion. Replace or revoke from the owner page. No guest invitations or email. Local tests cover scoped access, conflicts, lifecycle, stale versions and DST. Pending Render synthetic lifecycle verification. Production remains unchanged pending review.

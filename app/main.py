@@ -60,12 +60,16 @@ app.mount(
 from app.routers.diagnostic_preview import router as diagnostic_preview_router
 app.include_router(diagnostic_preview_router)
 app.include_router(auth_router)
+import os
 from app.routers import coach_calendar
 app.state.calendar_enabled = coach_calendar.enabled()
 logging.getLogger("uvicorn.error").info("Coach Calendar enabled=%s", app.state.calendar_enabled)
 if app.state.calendar_enabled:
     logging.getLogger("uvicorn.access").addFilter(coach_calendar.HideCode())
     app.include_router(coach_calendar.router)
+    if os.getenv("GOLF_INTAKE_DEV") == "1":
+        from app.routers import lesson_schedule
+        app.include_router(lesson_schedule.router)
 app.include_router(public_home_router)
 app.include_router(dashboard_router)
 app.include_router(coach_assistant_router)
@@ -112,7 +116,6 @@ app.include_router(crm_sync_router.router)
 # It has no connection to the student/session or CRM data workflows.
 app.mount("/mcp", simulator_mcp_http_app, name="simulator_mcp")
 
-import os
 if os.getenv("RENDER_SERVICE_NAME") == "golf-coach-pr31-r2-dev":
     from app.routers.r2_diagnostics import router as r2_diagnostics_router
     app.include_router(r2_diagnostics_router)
@@ -145,3 +148,11 @@ app.state.experimental_biomechanics_enabled = os.getenv("RENDER_SERVICE_NAME") =
 if app.state.experimental_biomechanics_enabled:
     from app.experimental_biomechanics.api import router as experimental_biomechanics_router
     app.include_router(experimental_biomechanics_router)
+
+# One-time synthetic acceptance on the named development disk.
+if app.state.calendar_enabled and os.getenv("GOLF_INTAKE_DEV") == "1":
+    try:
+        from scripts.calendar_acceptance import run
+        run()
+    except Exception as exc:
+        print("GC-CALENDAR-03 failed", type(exc).__name__, getattr(exc,"status_code",0), flush=True)

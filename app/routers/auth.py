@@ -94,6 +94,8 @@ def digest(value):
 
 def service_endpoint(path, method):
     if os.getenv("GOLF_INTAKE_DEV") == "1" and public_origin() == "https://golf-coach-pr31-r2-dev.onrender.com":
+        if path == "/learn/schedule" and method in {"GET", "POST"}:
+            return True
         if method == "GET" and path == "/learn/upload":
             return True
         if method == "POST" and path in {"/integrations/crm/lessons", "/integrations/crm/lesson-status", "/learn/upload-access/redeem", "/learn/upload-access/logout", "/learn/clip", "/learn/submit"}:

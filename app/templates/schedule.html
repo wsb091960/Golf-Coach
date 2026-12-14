@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson scheduling · WSBCO Golf Coach</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#163d34;font:16px/1.5 system-ui}
+main{width:min(100%,680px);margin:auto;padding:20px}header,section{padding:clamp(16px,4vw,26px);border-radius:18px;margin-bottom:14px}
+header{background:#123f36;color:white;border-top:5px solid #cfa955}small{letter-spacing:.12em;color:#efd494;font-weight:bold}
+h1,h2,p{margin:0 0 8px}h1{font:2rem Georgia,serif;margin-top:10px}h2{font-size:1.1rem}
+section{background:white;border:1px solid #dce3dc}button,input,select{font:inherit;padding:10px;border-radius:9px;max-width:100%;min-width:0;min-height:46px;margin:4px 0}
+input,select{width:100%;border:1px solid #8caaa0;background:white;color:inherit}
+button{border:1px solid #155648;color:white;background:#155648;cursor:pointer;font-weight:600}
+button:disabled{opacity:.5;cursor:wait}.light{background:white;color:#155648}.danger{background:white;color:#912f22;border-color:#bd938b}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #ddd}.row strong{flex:1 1 220px}
+a{color:inherit}#notice{position:sticky;bottom:8px;background:#ffedbb;padding:12px;border-radius:10px}#notice:empty{display:none}
+</style>
+<main>
+<header><small>WSBCO GOLF COACH · DEV</small>
+<h1>{{ 'Coach’s schedule' if csrf else 'Your video lesson' }}</h1>
+<p>30-minute appointment · <span id="zone"></span></p>
+{% if csrf %}<a href="/coach-calendar">Back to Calendar</a>{% endif %}
+</header>
+{% if csrf %}
+<section><label>Video lesson<select id="lesson"><option value="">Choose a lesson</option></select></label></section>
+{% endif %}
+<div id="panel" hidden>
+<section><h2>Appointment</h2><p id="current"></p>
+<button id="cancel" class="danger">Cancel appointment</button>
+<button class="light" id="refresh">Refresh</button></section>
+{% if csrf %}
+<section><h2>Offer a time</h2><label>Pacific time<input type="datetime-local" id="when"></label>
+<button id="offer">Add time</button></section>
+{% endif %}
+<section><h2>Offered times</h2><p>Google Calendar checks availability when you book.</p><div id="slots"></div></section>
+{% if csrf %}
+<section><h2>Private student access</h2><p>Share only with this student. A new link replaces the previous one and expires in seven days.</p>
+<button id="invite">Create private link</button> <button id="revoke" class="danger">Revoke link</button>
+<div hidden id="share"><input id="link" readonly aria-label="Scheduling link"><button id="copy" class="light">Copy link</button></div></section>
+{% endif %}
+</div><p id="notice" role="status"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id), csrf={{ csrf|tojson }};
+let token='', version='', busy=false;
+if(!csrf){
+  token=location.hash.slice(1)||sessionStorage.getItem('lessonAccess')||'';
+  history.replaceState(null,'',location.pathname);
+  sessionStorage.setItem('lessonAccess',token);
+}
+const zone=csrf?'America/Los_Angeles':Intl.DateTimeFormat().resolvedOptions().timeZone;
+$('zone').textContent=zone.replaceAll('_',' ');
+const format=new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+const stamp=s=>format.format(new Date(s));
+function button(row,label,fn,style=''){
+  const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=style;row.append(b);
+}
+function render(data){
+  version=data.version;
+  $('panel').hidden=false;
+  $('current').textContent=data.start?'Confirmed · '+stamp(data.start):'No appointment booked';
+  $('cancel').hidden=!data.version;
+  if(csrf)$('revoke').hidden=!data.linked;
+  $('slots').replaceChildren();
+  if(!data.slots.length)$('slots').textContent='No upcoming times offered.';
+  for(const slot of data.slots){
+    const row=document.createElement('div'), title=document.createElement('strong');
+    row.className='row';title.textContent=stamp(slot);row.append(title);
+    const label=data.start?'Reschedule':'Book';
+    if(Date.parse(slot)!==Date.parse(data.start)){
+      button(row,label,()=>{if(confirm(label+' for '+stamp(slot)+'?')) run('book',slot)});
+    }
+    if(csrf)button(row,'Withdraw',()=>run('withdraw',slot),'light');
+    $('slots').append(row);
+  }
+}
+async function run(action='view',slot=''){
+  if(busy)return;
+  busy=true;
+  document.querySelectorAll('button,select').forEach(b=>b.disabled=true);
+  $('notice').textContent='Checking calendar…';
+  try{
+    const response=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json','X-Scheduling-Link':token},
+      body:JSON.stringify({action,slot,csrf,version,lesson:$('lesson')?.value||''})});
+    const data=await response.json();
+    if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:'Check your selection and try again.');
+    if(data.lessons){
+      for(const [id,name] of Object.entries(data.lessons))$('lesson').add(new Option(name,id));
+      if(!$('lesson').options[1])throw Error('No video lessons available.');
+    }else if('link' in data){
+      $('link').value=data.link;$('share').hidden=!data.link;$('revoke').hidden=!data.link;
+    }else render(data);
+    $('notice').textContent=({cancel:'Appointment cancelled.',book:'Appointment confirmed.',revoke:'Link revoked.',invite:'Private link ready.'})[action]||'';
+  }catch(e){$('notice').textContent=e.message}
+  finally{busy=false;document.querySelectorAll('button,select').forEach(b=>b.disabled=false)}
+}
+$('refresh').onclick=()=>run();
+$('cancel').onclick=()=>{if(confirm('Cancel this appointment?'))run('cancel')};
+if(csrf){
+  $('lesson').onchange=()=>{$('panel').hidden=true;$('share').hidden=true;$('link').value='';version='';if($('lesson').value)run()};
+  $('offer').onclick=()=>run('offer',$('when').value);
+  $('invite').onclick=()=>{if($('revoke').hidden||confirm('Replace the current link?'))run('invite')};
+  $('revoke').onclick=()=>run('revoke');
+  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('notice').textContent='Link copied.'}catch{$('link').select()}};
+}
+run();
+</script>
+</html>

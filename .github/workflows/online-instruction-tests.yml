@@ -2,6 +2,9 @@ name: Online instruction pilot
 on:
   pull_request:
     paths:
+      - 'app/routers/coach_calendar.py'
+      - 'app/routers/lesson_schedule.py'
+      - 'tests/test_calendar_release.py'
       - 'app/online_instruction.py'
       - 'app/routers/online_instruction.py'
       - 'app/routers/auth.py'

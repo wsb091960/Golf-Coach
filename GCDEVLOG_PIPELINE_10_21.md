@@ -187,3 +187,6 @@ Owner screenshot confirms ALL FOUR VIDEOS PREPARED. Exact SHA256 duplicate group
 
 ### GCIE-DIAG-04A-07
 Added transactional persistent result cache and job links, scoped by student/session/revision/SHA256; atomic completion, lease renewal and existing retry handling, manually invoked Dev-only process_one. Commits ffee756, 9a6da97, 2ea410a. CI pending. No automatic worker or enqueue activation; live four-job/two-result acceptance, restart recovery, retrieval lease duration and orientation review pending. MasterDevLog unresolved. No production changes.
+
+### GCIE-DIAG-04A-07B
+CI runs 49228436202 and 49228460559 passed. PR49 merged to Dev cec0954; deployment dep-dcfotovf3r2c739kgnbg initiated. Owner shell acceptance pending four jobs/two results/four links, repeat enqueue idempotence and database reopen. Actual service restart and long retrieval lease verification remain pending. Worker manual only. MasterDevLog unresolved. No production changes.

@@ -178,3 +178,6 @@ Owner screenshot confirms ALL FOUR VIDEOS PROCESSED and shell returned normally.
 
 ### GCIE-DIAG-04A-06
 Frame preparation module f306fab: streamed decoded frames, cardinal rotation normalization, original rational timestamps with missing/duplicate/regression flags, exact SHA256 grouping scoped to student/session. Tests a26b590; CI enabled 3fe8a2c. Actual orientation sign acceptance against real video, timestamp segment policy, duplicate comparison of four originals, persistent extraction artifacts and worker integration pending. CI pending. MasterDevLog unresolved. Development only.
+
+### GCIE-DIAG-04A-06B
+CI runs 49227763031 and 49227777798 passed. PR 48 merged into Dev at 5600e06; deployment dep-dcforca9lscs739m816g initiated. Owner shell acceptance pending: four original hashes grouped within session, normalized dimensions and timing flags, cleanup. Visual upright orientation requires separate visual comparison; no persistent frame artifacts or worker activation. MasterDevLog unresolved. No production changes.

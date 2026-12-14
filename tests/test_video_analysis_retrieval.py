@@ -57,3 +57,28 @@ class RetrievalTests(unittest.TestCase):
                 with staged_video(store,"test.mp4",remote_enabled=True,scratch=d):
                     self.fail("Unexpected retrieval")
             self.assertEqual(list(Path(d).iterdir()),[])
+
+    def test_associations(self):
+        import sys
+        from unittest.mock import patch
+        from app.services.video_analysis_retrieval import authorized_original
+        Video, Session = object(), object()
+        video = SimpleNamespace(student_id="s", session_id="l",
+            video_type="original_swing", source="Golf Coach", stored_filename="a.mp4")
+        session = SimpleNamespace(student_id="s")
+        db = SimpleNamespace(get=lambda model, key: video if model is Video else session)
+        with patch.dict(sys.modules, {
+            "app.models": SimpleNamespace(SessionVideo=Video, CoachingSession=Session),
+            "app.swing_analysis_store": SimpleNamespace(OBSERVATION_ONLY_SOURCE="observation")
+        }):
+            self.assertIs(authorized_original(db,"v","s","l"),video)
+            for field, value in [("student_id","other"),("session_id","other"),
+                ("video_type","reference"),("source","observation"),("stored_filename","")]:
+                old = getattr(video,field)
+                setattr(video,field,value)
+                with self.assertRaises(ValueError):
+                    authorized_original(db,"v","s","l")
+                setattr(video,field,old)
+            session.student_id = "other"
+            with self.assertRaises(ValueError):
+                authorized_original(db,"v","s","l")

@@ -228,3 +228,6 @@ PR52 merged b7f04b3; Render Dev deployment dep-dcfpepff3r2c739m0hb0 initiated. L
 
 ### GC-VIDEO-ONFORM-01 — Immediate owner priority
 Owner requests practical original R2 video download for import into Onform instead of continued automated swing-analysis development. Pause GCIE-DIAG-04A corrective/acceptance expansion and subsequent automation work; retain existing code and evidence. Prioritize verifying existing authenticated original-video download on iPad, original file fidelity, Onform import and existing lesson workflow. No new production deployment authorized. MasterDevLog synchronization outstanding.
+
+### GC-VIDEO-ONFORM-02 — Screenshot-to-database priority
+Owner directs use of Onform screenshots to extract desired metrics and populate Golf Coach DB. Reuse existing Onform ZIP/OCR import, checkpoint models and verification UI. Audit existing extraction and mapping against actual owner screenshots; preserve source image, camera view, checkpoint, units, raw OCR and coach corrections. Missing values remain null; no inferred metrics presented as measured. Target PGA hierarchy-based report from verified measurements. Automated video diagnosis remains paused. MasterDevLog synchronization outstanding. No production changes.

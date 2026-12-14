@@ -181,3 +181,6 @@ Frame preparation module f306fab: streamed decoded frames, cardinal rotation nor
 
 ### GCIE-DIAG-04A-06B
 CI runs 49227763031 and 49227777798 passed. PR 48 merged into Dev at 5600e06; deployment dep-dcforca9lscs739m816g initiated. Owner shell acceptance pending: four original hashes grouped within session, normalized dimensions and timing flags, cleanup. Visual upright orientation requires separate visual comparison; no persistent frame artifacts or worker activation. MasterDevLog unresolved. No production changes.
+
+### GCIE-DIAG-04A-06B live acceptance
+Owner screenshot confirms ALL FOUR VIDEOS PREPARED. Exact SHA256 duplicate groups FO1/FO2 and DTL1/DTL2; two unique recordings, preserve all original records. FO2 R2 checksum true, 1280x720 normalized 720x1280, 495 frames (481 valid, 14 duplicate timestamps), cleanup true. DTL2 R2 checksum true, same dimensions, 969 valid timestamps, cleanup true. Peak process RSS 172.15 MB. Live frame preparation and duplicate grouping passed; visual upright orientation, total service memory, full per-record output, persistent results and queue integration remain pending. Next 04A-07. MasterDevLog unresolved. No production changes.

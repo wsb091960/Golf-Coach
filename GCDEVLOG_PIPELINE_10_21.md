@@ -148,3 +148,6 @@ Dev deployment dep-dcfmat3l550s739l654g confirmed Calendar Test Golfer (f7b95a),
 
 ### GCIE-DIAG-04A-02
 Development queue foundation committed on dev/gcie-diag-04a-queue based on feature/r2-media-storage. Separate SQLite queue, unique video/revision, serialized claim, lease recovery, bounded retry, token fencing. Tests authored but not executed. Ownership validation at caller, persistent disk path wiring, worker, lease renewal, upload hooks, UI and deployment remain pending. 04A-01B owner screenshot verified four video records and existence, R2 enabled, FFmpeg/FFprobe present; exact metadata pending. MasterDevLog not located. No production changes.
+
+### GCIE-DIAG-04A-02B
+Added development-only queue factory with exact Render service guard and mounted disk check, separate database at /opt/render/project/src/app/data/video_analysis_queue.db. Dedicated GitHub Actions queue regression workflow committed. Live initialization, worker integration and test acceptance pending. No production deployment. MasterDevLog location unresolved.

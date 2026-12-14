@@ -208,3 +208,6 @@ Owner submitted all eight gates as pending, not failed. Preserve synthetic regre
 
 ### GCIE-DIAG-04A-10A / 10B — PASSED
 Owner Render Dev shell screenshot confirms FO1, DTL1, FO2, DTL2 queued and four processed jobs, two new results and two reused results, two unique persistent results, four original links, PRAGMA integrity_check ok, INTEGRATED QUEUE ACCEPTANCE PASSED. 04A-07B live integrated acceptance satisfied. Restart persistence, Onform/P1–P10, full HTTP authorization, retry controls and MasterDevLog synchronization remain pending. No production changes.
+
+### GCIE-DIAG-04A-10C — PASSED
+Owner post-restart Render Dev shell screenshot confirms changed instance, mounted persistent disk, four completed jobs, two unique results, four original links, integrity ok, zero videos reprocessed by read-only test, POST-RESTART PERSISTENCE PASSED. Remaining: Onform/P1–P10, full HTTP authorization, retry controls, final closure and MasterDevLog synchronization. No production changes.

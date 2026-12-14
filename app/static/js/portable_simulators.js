@@ -1,6 +1,11 @@
 /* Installation, bounded offline cache and device-local demonstration presets. */
 (() => {
   'use strict';
+  document.addEventListener("focusin", event => {
+    if (!matchMedia("(max-height:500px) and (min-width:700px)").matches) return;
+    const pane = event.target.closest(".live-controls");
+    if (pane) pane.closest(".live-workbench")?.scrollIntoView({block:"nearest", behavior:"instant"});
+  });
   const $ = id => document.getElementById(id);
   const status = $('offline-status'), help = $('install-help');
   let installPrompt = null, registration = null;

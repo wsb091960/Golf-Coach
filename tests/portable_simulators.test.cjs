@@ -108,6 +108,7 @@ const {once} = require('node:events');
       await page.locator('#load-preset').click();
       assert.equal(await page.locator('[name=carry_distance]').inputValue(), '123');
       await page.getByRole('link', {name: 'D-plane', exact: true}).click();
+      await page.locator("#scene[data-delivered-loft]").waitFor();
       // The preset's +4° is swing direction. With -4° attack on a 60° plane
       // the horizontal path is +6.314°. Zero attack recovers +4°.
       assert.equal(await page.locator('#f2p').innerText(), '−4.3°');

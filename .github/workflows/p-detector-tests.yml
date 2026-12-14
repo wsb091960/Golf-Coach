@@ -1,0 +1,14 @@
+name: P-position detector regression
+on:
+  push:
+    branches: [dev/gcie-diag-04a-pfix]
+jobs:
+  detector:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check app/static/js/p_position_detector.js
+      - run: node --test tests/p_detector_lifecycle.test.cjs

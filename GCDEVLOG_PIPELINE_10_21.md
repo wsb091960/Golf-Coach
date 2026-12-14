@@ -147,3 +147,6 @@ Conditional release remains BLOCKED. Production still runs main at 8bcba10 with 
 
 #### GC-CALENDAR-05E-05 · Regression rerun result (2026-12-13 Pacific)
 On release commit 4d65a838bc0099176bf864dd6fb8ab29d661fb1f, all three fresh GitHub Actions workflows completed successfully: Online instruction pilot run 49214719271, GCIE isolated tests run 49214719312, and Portable simulator offline checks run 49214719313. This validates the current candidate in CI only; production OAuth, live SQLite backup/restore and FK isolation, and live scheduling checks remain blocked as recorded above. No production change.
+
+#### GC-CALENDAR-05E-05 · Production shell acceptance
+Owner supplied shell screenshots: /var/data/golf_coach.db 39.38 MB; integrity OK; 10 foreign-key violations (online_submissions 6, online_student_invites 1, swing_analyses 3). Private backup /var/data/backups/pre-calendar-20261214-050136.db integrity OK, reference tuples match, SHA256 generated, BACKUP VERIFIED True. Read-only scheduling query returned 2 eligible rows, 2 unique keys, zero duplicates. Existing violations remain unresolved; no data repair or deployment performed. Conditional owner deployment approval received; credentials and final safety checks pending. MasterDevLog location outstanding.

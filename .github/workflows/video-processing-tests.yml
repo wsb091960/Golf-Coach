@@ -1,7 +1,7 @@
 name: Video processing regression
 on:
   push:
-    branches: [dev/gcie-diag-04a-processing]
+    branches: [dev/gcie-diag-04a-processing, dev/gcie-diag-04a-frames]
 jobs:
   regression:
     runs-on: ubuntu-latest

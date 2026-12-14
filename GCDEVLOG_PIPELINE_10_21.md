@@ -160,3 +160,6 @@ Owner Development shell screenshot confirms database integrity ok, zero jobs, qu
 
 ### GCIE-DIAG-04A-03 / 03B
 Private retrieval module committed (4efd708); bounded streaming, size and optional SHA256 checks, temporary cleanup, original video association validation, Dev-only guard. Retrieval tests cover remote success, length/checksum corruption, local cleanup on consumer error, remote failure; CI also runs queue tests. Association-specific tests and live R2 retrieval remain outstanding. No production changes. MasterDevLog location unresolved.
+
+### GCIE-DIAG-04A-03C
+Final retrieval and queue CI passed at 10270be (run 49226111603), including association rejection tests. PR 46 merged into Dev at e358088; Render deployment dep-dcfolatg1s2s73bbpir0 triggered. Live four-video retrieval, actual source, size, checksum and cleanup acceptance pending owner shell. No production changes. MasterDevLog unresolved.

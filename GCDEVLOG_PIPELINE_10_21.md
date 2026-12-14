@@ -234,3 +234,6 @@ Owner directs use of Onform screenshots to extract desired metrics and populate 
 
 ### GC-COACHING-REDO-01 — Highest priority
 Owner explicitly requests complete Coaching Analysis redesign, not incremental patches. Replace overview with practical workflow: original authenticated R2 downloads, Onform screenshot/ZIP intake, OCR review and verified database persistence, PGA hierarchy-based coach diagnosis and lesson report. Preserve original records, existing routes and unrelated functionality; automated pose diagnosis paused. Development only; owner acceptance before production. MasterDevLog synchronization outstanding.
+
+### GC-VIDEO-UPLOAD-10 — High priority
+Owner requires 10 videos per lesson, maximum 30 seconds each, replacing four-video allowance. Support multi-select and incremental upload batches, sequential transfers, preferably authorized direct-to-private-R2 uploads to reduce Render load. Enforce cumulative count and duration server-side with concurrency-safe reservations, verify uploaded objects before acceptance, preserve existing videos and authorization. Audit all student/coach UI, instructions, registration form, flyer and validation messages for obsolete four-video allowance; do not alter historical four-video records. Development first; production acceptance required. MasterDevLog synchronization outstanding.

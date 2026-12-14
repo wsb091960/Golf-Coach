@@ -214,3 +214,6 @@ Owner post-restart Render Dev shell screenshot confirms changed instance, mounte
 
 ### GCIE-DIAG-04A-10D — Partial acceptance
 Owner screenshot confirms live post-restart coach panel FO1 processed, attempts 1, identical FO2, avg FPS 58.318999, duration 8.4878s, 495 frames, normalized 720x1280, 481 valid and 14 duplicate timestamps, timing and visual orientation warnings displayed. Onform ZIP/OCR controls and biomechanics section visible; functional Onform/P1–P10 acceptance remains pending. MasterDevLog synchronization outstanding. No production changes.
+
+### GCIE-DIAG-04A-10D-01 — P-position defect
+Owner reports no P-positions work in live Dev Coaching Analysis. Mark functional acceptance failed; distinguish absent checkpoint data from broken controls before repair. Preserve successful processing and persistence acceptance. Onform functional acceptance pending. MasterDevLog synchronization outstanding. No production changes.

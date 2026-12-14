@@ -1591,3 +1591,28 @@ def onform_screenshot_evidence(
     if Path(stored_name).name != stored_name or not stored_name.startswith(f"{analysis.session_id}_{analysis.id}_"):
         raise HTTPException(404, "Screenshot not found")
     return ONFORM_STORAGE.response(request, stored_name)
+
+
+@router.get("/{analysis_id}/processing-results")
+def processing_results(request: Request, analysis_id: str, db: Session = Depends(get_db)):
+    from fastapi.responses import JSONResponse
+    from app.services.video_queue_config import development_queue
+    from app.services.video_analysis_read import read_results
+    if not getattr(request.state, "golf_owner", None):
+        raise HTTPException(403, "Coach authorization required")
+    if os.getenv("RENDER_SERVICE_NAME") != "golf-coach-pr31-r2-dev":
+        raise HTTPException(404, "Not available")
+    analysis = get_analysis(db, analysis_id)
+    if analysis is None:
+        raise HTTPException(404, "Swing analysis not found")
+    session = db.get(CoachingSession, analysis.session_id)
+    if session is None or session.student_id != analysis.student_id:
+        raise HTTPException(404, "Session not found")
+    videos = db.scalars(select(SessionVideo).where(
+        SessionVideo.student_id == analysis.student_id,
+        SessionVideo.session_id == analysis.session_id,
+        SessionVideo.video_type == "original_swing",
+        SessionVideo.source != OBSERVATION_ONLY_SOURCE)).all()
+    return JSONResponse({"videos":read_results(development_queue(),analysis.student_id,
+        analysis.session_id,videos)},headers={"Cache-Control":"no-store"})
+

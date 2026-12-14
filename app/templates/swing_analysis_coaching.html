@@ -244,6 +244,52 @@
             <div id="onform-screenshot-conflicts"></div>
         </div>
     </section>
+{% if not is_preview and request.state.golf_owner and request.url.hostname == 'golf-coach-pr31-r2-dev.onrender.com' %}
+<section class="coaching-onform-viewer" id="processing-panel" data-url="/swing-analysis/{{ analysis.id }}/processing-results">
+<h2>GCIE video processing</h2>
+<p>Capture evidence only. Automated swing diagnosis is not yet available.</p>
+<button type="button" id="processing-refresh">Refresh results</button>
+<label for="processing-video">Original video</label>
+<select id="processing-video"></select>
+<pre id="processing-output" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+</section>
+<script>
+(() => {
+ const panel=document.getElementById('processing-panel');
+ const select=document.getElementById('processing-video');
+ const out=document.getElementById('processing-output');
+ let rows=[];
+ function show(){
+  const v=rows[Number(select.value)];
+  if(!v){out.textContent='No original videos';return;}
+  const lines=['Status: '+v.status,'Attempts: '+v.attempts];
+  if(v.duplicates.length) lines.push('Identical recordings: '+v.duplicates.join(', '));
+  if(v.result){
+   const r=v.result,m=r.metadata||{},t=r.timestamp_counts||{};
+   lines.push('Average FPS: '+(m.average_fps??'Unknown'),'Duration: '+(m.duration_seconds??'Unknown')+' s',
+    'Decoded frames: '+r.frame_count,'Normalized dimensions: '+JSON.stringify(r.dimensions),
+    'Timestamp counts: '+JSON.stringify(t));
+   if(t.duplicate||t.regression||t.missing) lines.push('Warning: timing anomalies; sequencing requires review.');
+   if(!r.orientation_visually_verified) lines.push('Upright orientation requires visual review.');
+  }
+  out.textContent=lines.join('\n');
+ }
+ async function refresh(){
+  try{
+   const response=await fetch(panel.dataset.url,{cache:'no-store',credentials:'same-origin'});
+   if(!response.ok) throw Error('Results unavailable');
+   rows=(await response.json()).videos;
+   select.replaceChildren(...rows.map((v,i)=>new Option(v.title,String(i))));
+   show();
+  }catch(e){out.textContent='Processing results unavailable. Try refresh.';}
+ }
+ select.addEventListener('change',show);
+ document.getElementById('processing-refresh').addEventListener('click',refresh);
+ refresh();
+})();
+</script>
+{% endif %}
+
     <div class="gcie-review-grid">
         <article class="gcie-review-card gcie-video-card">
             {% set p_images = latest_onform_import.screenshots|selectattr('position')|list if latest_onform_import else [] %}

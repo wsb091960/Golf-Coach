@@ -14,6 +14,7 @@
     const analysisId = page.dataset.analysisId;
     const ANALYSIS_VERSION = "pose-timing-candidates-v1";
     let visionTask = null;
+    let detectionRunning = false;
     let candidates = [];
     let frameTimes = null;
     let frameMapPromise = null;
@@ -446,6 +447,9 @@
     }
 
     async function runDetection() {
+        if (detectionRunning) return;
+        detectionRunning = true;
+        let detector = null;
         detectButton.disabled = true;
         const clearButton = document.getElementById("p-detect-clear");
         if (clearButton) clearButton.disabled = true;
@@ -478,13 +482,16 @@
             }
             if (sampleIndices.length < 8) throw new Error("The selected clip is too short. Include at least a third of a second.");
             setStatus("Loading the on-device pose model…");
-            const detector = await loadVision();
+            detector = await loadVision();
+            let lastModelTimestamp = 0;
             const samples = [];
             for (let index = 0; index < sampleIndices.length; index++) {
                 const frame = sampleIndices[index];
                 const time = times[frame];
                 await waitForSeek(time);
-                const result = detector.detectForVideo(video, Math.max(1, Math.round(time * 1000)));
+                const modelTimestamp = Math.max(lastModelTimestamp + 1, Math.round(time * 1000), 1);
+                lastModelTimestamp = modelTimestamp;
+                const result = detector.detectForVideo(video, modelTimestamp);
                 const metrics = frameMetrics(result);
                 if (metrics) samples.push({ time, frame, ...metrics });
                 if (index % 8 === 0 || index === sampleIndices.length - 1) {
@@ -506,7 +513,10 @@
         } catch (error) {
             setStatus(error.message || "P-position detection failed. Try a shorter clip with the golfer fully visible.", true);
         } finally {
+            visionTask = null;
+            try { detector?.close(); } catch (_) {}
             try { await waitForSeek(Math.max(0, Math.min(video.duration || 0, originalTime))); } catch (_) {}
+            detectionRunning = false;
             detectButton.disabled = false;
             if (clearButton) clearButton.disabled = false;
             updateFrameStatus();

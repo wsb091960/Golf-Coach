@@ -231,3 +231,6 @@ Owner requests practical original R2 video download for import into Onform inste
 
 ### GC-VIDEO-ONFORM-02 — Screenshot-to-database priority
 Owner directs use of Onform screenshots to extract desired metrics and populate Golf Coach DB. Reuse existing Onform ZIP/OCR import, checkpoint models and verification UI. Audit existing extraction and mapping against actual owner screenshots; preserve source image, camera view, checkpoint, units, raw OCR and coach corrections. Missing values remain null; no inferred metrics presented as measured. Target PGA hierarchy-based report from verified measurements. Automated video diagnosis remains paused. MasterDevLog synchronization outstanding. No production changes.
+
+### GC-COACHING-REDO-01 — Highest priority
+Owner explicitly requests complete Coaching Analysis redesign, not incremental patches. Replace overview with practical workflow: original authenticated R2 downloads, Onform screenshot/ZIP intake, OCR review and verified database persistence, PGA hierarchy-based coach diagnosis and lesson report. Preserve original records, existing routes and unrelated functionality; automated pose diagnosis paused. Development only; owner acceptance before production. MasterDevLog synchronization outstanding.

@@ -184,3 +184,6 @@ CI runs 49227763031 and 49227777798 passed. PR 48 merged into Dev at 5600e06; de
 
 ### GCIE-DIAG-04A-06B live acceptance
 Owner screenshot confirms ALL FOUR VIDEOS PREPARED. Exact SHA256 duplicate groups FO1/FO2 and DTL1/DTL2; two unique recordings, preserve all original records. FO2 R2 checksum true, 1280x720 normalized 720x1280, 495 frames (481 valid, 14 duplicate timestamps), cleanup true. DTL2 R2 checksum true, same dimensions, 969 valid timestamps, cleanup true. Peak process RSS 172.15 MB. Live frame preparation and duplicate grouping passed; visual upright orientation, total service memory, full per-record output, persistent results and queue integration remain pending. Next 04A-07. MasterDevLog unresolved. No production changes.
+
+### GCIE-DIAG-04A-07
+Added transactional persistent result cache and job links, scoped by student/session/revision/SHA256; atomic completion, lease renewal and existing retry handling, manually invoked Dev-only process_one. Commits ffee756, 9a6da97, 2ea410a. CI pending. No automatic worker or enqueue activation; live four-job/two-result acceptance, restart recovery, retrieval lease duration and orientation review pending. MasterDevLog unresolved. No production changes.

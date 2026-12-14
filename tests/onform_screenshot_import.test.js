@@ -11,7 +11,7 @@ const elements = new Map([
   ["onform-screenshot-extract", { addEventListener() {} }],
   ["onform-screenshot-save", { addEventListener() {} }],
   ["onform-screenshot-status", {}], ["onform-screenshot-verified", {}],
-  ["onform-screenshot-shot", {}], ["onform-screenshot-checkpoint", {}],
+  ["onform-screenshot-shot", { addEventListener() {} }], ["onform-screenshot-checkpoint", { addEventListener() {} }],
   ["onform-screenshot-conflicts", {}],
 ]);
 const context = {

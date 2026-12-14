@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson scheduling · WSBCO Golf Coach</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#173a32;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,1000px);margin:auto;padding:clamp(12px,3vw,30px)}
+header,section{padding:clamp(16px,2.4vw,25px);border-radius:16px;margin-bottom:16px}
+header{background:linear-gradient(110deg,#103c32,#185948);color:white;border-bottom:4px solid #cfaa59;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px}
+small{letter-spacing:.15em;color:#f4db98;font-size:12px;font-weight:750}
+h1,h2,p{margin:0 0 8px}h1{font:clamp(30px,4vw,40px)/1.2 Georgia,serif;margin-top:8px}h2{font-size:1.15rem}
+section{background:white;border:1px solid #dce3dc;box-shadow:0 3px 8px #0c382107}
+section p{color:#4b635b;font-size:15px}header p{margin:0;color:#e0ebe8;font-size:14px}
+button,input,select,nav a{font:inherit;padding:10px 14px;border-radius:9px;max-width:100%;min-width:0;min-height:46px;margin:4px 0}
+input,select{width:100%;border:1px solid #8caaa0;background:white;color:inherit}
+button{border:1px solid #155648;color:white;background:#155648;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(.94)}button:disabled{opacity:.5;cursor:wait}.light{background:white;color:#155648}.danger{background:white;color:#912f22;border-color:#bd938b}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:13px 0;border-top:1px solid #e1e7e1}.row strong{flex:1 1 195px;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:8px}nav a{color:white;border:1px solid #ffffff69;text-decoration:none;font-size:15px}
+#notice{position:sticky;bottom:8px;background:#ffedbb;padding:12px;border-radius:10px}#notice:empty{display:none}
+#current{font-size:18px;color:#174538;font-weight:600}.summary{background:#e6f1e9}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr)}.grid>div{min-width:0}
+label{display:block;font-weight:600}select,input{font-weight:400}#offer{width:100%}
+@media(max-width:760px){.grid{display:block}.row strong{flex-basis:100%}nav a{padding:10px}section{margin-bottom:12px}}
+</style>
+<main>
+<header><div><small>WSBCO GOLF COACH</small>
+<h1>{{ 'Coach’s Calendar' if csrf else 'Your video lesson' }}</h1>
+<p>30-minute appointment · <span id="zone"></span></p></div>
+{% if csrf %}<nav><a href="/dashboard">Dashboard</a><a href="/coach-calendar/settings">Calendar settings</a></nav>{% endif %}
+</header>
+{% if csrf %}
+<section><label>Student and lesson<select id="lesson"><option value="">Choose a lesson or CRM registration</option></select></label></section>
+{% endif %}
+<div id="panel" hidden>
+<div class="grid"><div>
+<section class="summary"><h2>Appointment</h2><p id="current"></p>
+<button id="cancel" class="danger">Cancel appointment</button>
+<button class="light" id="refresh">Refresh</button></section>
+{% if csrf %}
+<section><h2>Offer a time</h2><label>Pacific time<input type="datetime-local" id="when"></label>
+<button id="offer">Add time</button></section>
+{% endif %}
+</div><div>
+<section><h2>Offered times</h2><p>Google Calendar checks availability when you book.</p><div id="slots"></div></section>
+{% if csrf %}
+<section><h2>Private student access</h2><p>Share only with this student. A new link replaces the previous one and expires in seven days.</p>
+<button id="invite">Create private link</button> <button id="revoke" class="danger">Revoke link</button>
+<div hidden id="share"><input id="link" readonly aria-label="Scheduling link"><button id="copy" class="light">Copy link</button></div></section>
+{% endif %}
+</div></div></div><p id="notice" role="status"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id), csrf={{ csrf|tojson }};
+let token='', version='', busy=false;
+if(!csrf){
+  token=location.hash.slice(1)||sessionStorage.getItem('lessonAccess')||'';
+  history.replaceState(null,'',location.pathname);
+  sessionStorage.setItem('lessonAccess',token);
+}
+const zone=csrf?'America/Los_Angeles':Intl.DateTimeFormat().resolvedOptions().timeZone;
+$('zone').textContent=zone.replaceAll('_',' ');
+const format=new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+const stamp=s=>format.format(new Date(s));
+function button(row,label,fn,style=''){
+  const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=style;row.append(b);
+}
+function render(data){
+  version=data.version;
+  $('panel').hidden=false;
+  $('current').textContent=data.start?'Confirmed · '+stamp(data.start):'No appointment booked';
+  $('cancel').hidden=!data.version;
+  if(csrf)$('revoke').hidden=!data.linked;
+  $('slots').replaceChildren();
+  if(!data.slots.length)$('slots').textContent='No upcoming times offered.';
+  for(const slot of data.slots){
+    const row=document.createElement('div'), title=document.createElement('strong');
+    row.className='row';title.textContent=stamp(slot);row.append(title);
+    const label=data.start?'Reschedule':'Book';
+    if(Date.parse(slot)!==Date.parse(data.start)){
+      button(row,label,()=>{if(confirm(label+' for '+stamp(slot)+'?')) run('book',slot)});
+    }
+    if(csrf && Date.parse(slot)!==Date.parse(data.start))button(row,'Withdraw',()=>run('withdraw',slot),'light');
+    $('slots').append(row);
+  }
+}
+async function run(action='view',slot=''){
+  if(busy)return;
+  busy=true;
+  document.querySelectorAll('button,select').forEach(b=>b.disabled=true);
+  $('notice').textContent='Checking calendar…';
+  try{
+    const response=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json','X-Scheduling-Link':token},
+      body:JSON.stringify({action,slot,csrf,version,lesson:$('lesson')?.value||''})});
+    const data=await response.json();
+    if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:'Check your selection and try again.');
+    if(data.lessons){
+      for(const [id,name] of Object.entries(data.lessons))$('lesson').add(new Option(name,id));
+      if(!$('lesson').options[1])throw Error('No video lessons available.');
+    }else if('link' in data){
+      $('link').value=data.link;$('share').hidden=!data.link;$('revoke').hidden=!data.link;
+    }else render(data);
+    $('notice').textContent=({cancel:'Appointment cancelled.',book:'Appointment confirmed.',revoke:'Link revoked.',invite:'Private link ready.'})[action]||'';
+  }catch(e){$('notice').textContent=e.message}
+  finally{busy=false;document.querySelectorAll('button,select').forEach(b=>b.disabled=false)}
+}
+$('refresh').onclick=()=>run();
+$('cancel').onclick=()=>{if(confirm('Cancel this appointment?'))run('cancel')};
+if(csrf){
+  $('lesson').onchange=()=>{$('panel').hidden=true;$('share').hidden=true;$('link').value='';version='';if($('lesson').value)run()};
+  $('offer').onclick=()=>run('offer',$('when').value);
+  $('invite').onclick=()=>{if($('revoke').hidden||confirm('Replace the current link?'))run('invite')};
+  $('revoke').onclick=()=>run('revoke');
+  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('notice').textContent='Link copied.'}catch{$('link').select()}};
+}
+run().then(()=>{
+  if(!csrf || !location.search)return;
+  const requested=new URLSearchParams(location.search).get('lesson');
+  if(requested && Array.from($('lesson').options).some(option=>option.value===requested)){
+    $('lesson').value=requested;
+    $('lesson').onchange();
+  }
+});
+</script>
+</html>

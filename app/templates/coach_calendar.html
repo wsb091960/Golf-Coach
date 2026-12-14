@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" style="max-width:42rem;padding:1.5rem;margin:2rem auto">
+  <h1>Calendar settings</h1>
+  <p>Google Calendar · Owner only</p>
+  {% if connected %}
+  <h2>Connected</h2>
+  <a style="display:inline-block;background:#134d40;color:white;padding:12px 18px;border-radius:9px;text-decoration:none" href="/coach-calendar/lessons">Schedule video lessons</a>
+  <p>Owner and Calendar access last verified {{ verified }}.</p>
+  <p>Refresh the saved connection to check that Google still grants access.</p>
+  {% else %}
+  <h2>Calendar disconnected</h2>
+  <p>Choose your Golf Coach owner account. Google will ask for access to events on calendars you own. This check won’t create or change appointments.</p>
+  {% endif %}
+  {% for action, label in ([('verify','Refresh and verify'),('disconnect','Revoke and disconnect')] if connected else [('connect','Connect Google Calendar')]) %}
+  <form method="post" action="/coach-calendar/{{ action }}" style="margin:1rem 0">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit" class="btn" style="padding:.75rem 1rem">{{ label }}</button>
+  </form>
+  {% endfor %}
+  {% if connected %}<p>Revoking access removes this connection and can affect other Google permissions for this Cloud project.</p>{% endif %}
+</section>
+{% endblock %}

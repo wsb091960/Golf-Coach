@@ -1,0 +1,12 @@
+# Calendar release checklist
+
+The release branch starts at 8bcba10. Main auto-deploys on push. Keep the draft unmerged while reviewing both scheduling roles.
+
+1. Verify the production service ID, external hostname, primary HTTPS origin and mounted /var/data. Confirm GOLF_PUBLIC_URL is https://www.busterball.com and ONLINE_INSTRUCTION_ENABLED is 1. Stop on mismatch. No change to login, email intake, QR, video media or CRM credentials.
+2. In the production Google Cloud project enable Calendar API. Use a separate web OAuth client with https://www.busterball.com/auth/google/calendar/callback after confirming the host. Check consent publishing status, owner account and calendar.events.owned scope. No student Google access required. Keep Dev authorization separate.
+3. Set GOOGLE_CALENDAR_CLIENT_ID and GOOGLE_CALENDAR_CLIENT_SECRET via Render secrets. GOOGLE_CALENDAR_ENABLED and GOOGLE_CALENDAR_PRODUCTION must both be 1 for launch. Saving Render environment changes may trigger deployment. Do not change them on the live service before release approval.
+4. Check free disk space and latest persistent disk snapshot. Use scripts/calendar_backup.py with the actual SQLite source path and a new private backup path. Verify the checksum and restore to an isolated location. Preserve media separately with disk backup. Never upload a live database to CI. The app reads existing sessions and CRM links and keeps appointment metadata separate. Preserve .appointments.sqlite and .coach-calendar.enc on subsequent backups.
+5. After approval and rollback preparation, deploy only the reviewed release. Authorize the owner, refresh, check a QR registration, offer two times, book, reschedule and cancel a synthetic appointment, verify Google deletion, and retest media playback. No student invitations during testing.
+6. To roll back disable GOOGLE_CALENDAR_PRODUCTION and redeploy the previous known good release. Retain the disk and check for outstanding real bookings before disconnecting. Disabling the scheduler does not remove Google events. Do not restore stale data over new registrations.
+
+The CRM supplies a student identity rather than one identifier per QR submission. An initial CRM entry and its first video session share one scheduling key. Later video sessions have separate keys. Additional bookings require a separate video session. Student bearer links expire in seven days or when replaced or revoked.

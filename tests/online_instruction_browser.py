@@ -36,6 +36,38 @@ from app.routers.auth import GolfSession, digest, now_utc, owner_email
 import uvicorn
 from playwright.sync_api import sync_playwright
 
+# Activate only on this loopback test instance. Google is replaced by an
+# in-memory event store so browser checks cannot modify an actual calendar.
+from app.routers import coach_calendar as calendar, lesson_schedule as scheduling
+from unittest.mock import patch
+from contextlib import ExitStack
+from datetime import datetime
+test_calendar = ExitStack()
+test_calendar.enter_context(patch.object(calendar, 'enabled', return_value=True))
+test_calendar.enter_context(patch.object(calendar, 'DISK', work))
+test_calendar.enter_context(patch.object(calendar, 'ORIGIN', origin))
+test_calendar.enter_context(patch.dict(os.environ, GOOGLE_CALENDAR_CLIENT_ID="synthetic",
+                                       GOOGLE_CALENDAR_CLIENT_SECRET="synthetic"*4))
+with calendar.vault() as (state, save):
+    state.update(token=dict(access="fake", expiry=time.time()+3600), verified="Test")
+    save()
+events = {}
+def fake_api(access, method, suffix="", **kwargs):
+    assert access=="fake"
+    if method=="GET":
+        return events.get(suffix[1:]) if suffix else {"items":[]}
+    if method=="DELETE":
+        del events[suffix[1:]]
+        return {}
+    body=kwargs["json"]
+    key=body.get("id", suffix[1:])
+    events.setdefault(key,{}).update(body,etag=str(time.time_ns()))
+    return events[key]
+test_calendar.enter_context(patch.object(scheduling, 'api', fake_api))
+app.state.calendar_enabled=True
+app.include_router(calendar.router)
+app.include_router(scheduling.router)
+
 with SessionLocal() as db:
     db.add_all([Student(id='demo-a', first_name='Alex', last_name='Demo'),
                 Student(id='demo-b', first_name='Blair', last_name='Demo')])
@@ -229,6 +261,45 @@ try:
         assert newcomer.request.get(origin + '/online-instruction').status == 401
         assert other.request.get(origin + '/learn/submissions/' + imported_id).status == 404
         print('PASS: public email entry, coach import, private source notes, publication, invitation, and original evidence visible without re-upload.')
+        coach.goto(origin + '/coach-calendar')
+        coach.wait_for_url('**/coach-calendar/lessons')
+        coach.locator('#lesson option').nth(1).wait_for(state="attached")
+        coach.locator('#lesson').select_option(index=1)
+        coach.locator('#panel').wait_for()
+        for days in (10,11):
+            stamp=(datetime.now(scheduling.PACIFIC)+timedelta(days=days)).strftime('%Y-%m-%dT10:00')
+            coach.locator('#when').fill(stamp)
+            coach.locator('#offer').click()
+            coach.locator('.row').nth(days-10).wait_for()
+        no_overflow(coach)
+        coach.screenshot(path=str(output/'calendar-coach.png'),full_page=True)
+        coach.locator('#invite').click()
+        coach.locator('#link').wait_for()
+        link=coach.locator('#link').input_value()
+        guest=browser.new_context(ignore_https_errors=True,viewport={'width':390,'height':844},timezone_id="America/New_York")
+        booking=guest.new_page()
+        booking.on('dialog',lambda dialog:dialog.accept())
+        booking.goto(link)
+        booking.get_by_text('1:00 PM',exact=False).first.wait_for()
+        no_overflow(booking)
+        booking.screenshot(path=str(output/'calendar-student.png'),full_page=True)
+        booking.get_by_role('button',name='Book',exact=True).first.click()
+        booking.locator('#cancel').wait_for()
+        coach.set_viewport_size({'width':768,'height':1024})
+        coach.locator('#refresh').click()
+        coach.locator('#cancel').wait_for()
+        no_overflow(coach)
+        coach.on('dialog',lambda dialog:dialog.accept())
+        coach.get_by_role('button',name='Reschedule').click()
+        coach.get_by_text('Appointment confirmed.').wait_for()
+        booking.locator('#refresh').click()
+        booking.locator('#notice:empty').wait_for(state='attached')
+        booking.locator('#cancel').click()
+        booking.get_by_text('Appointment cancelled.').wait_for()
+        assert not events
+        coach.get_by_text('Calendar settings').click()
+        coach.get_by_text('Connected',exact=True).wait_for()
+        print('PASS calendar desktop, tablet and mobile student in Eastern time')
         assert not errors, errors
         browser.close()
         print('PASS: complete browser lesson cycle, uploads, preview, filters, private drafts, publication, playback/seek, questions and follow-up.')
@@ -248,4 +319,5 @@ finally:
     server.should_exit = True
     thread.join(timeout=10)
     sock.close()
+    test_calendar.close()
     scratch.cleanup()

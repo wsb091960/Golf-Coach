@@ -108,11 +108,19 @@ const {once} = require('node:events');
       await page.locator('#load-preset').click();
       assert.equal(await page.locator('[name=carry_distance]').inputValue(), '123');
       await page.getByRole('link', {name: 'D-plane', exact: true}).click();
+      await page.locator("#scene[data-delivered-loft]").waitFor();
+      // The preset's +4° is swing direction. With -4° attack on a 60° plane
+      // the horizontal path is +6.314°. Zero attack recovers +4°.
+      assert.equal(await page.locator('#f2p').innerText(), '−4.3°');
+      await page.locator('#attackNumber').fill('0');
       assert.equal(await page.locator('#f2p').innerText(), '−2.0°');
+      await page.locator('#attackNumber').fill('-4');
+      // The rigid model rotates about an oblique axis, so lean is not
+      // subtracted directly from static loft. Check one-decimal readouts.
       const planeBefore=await page.locator('#scene').evaluate(el=>el.toDataURL());
       await page.locator('#leanNumber').click();
       await page.locator('#leanNumber').fill('10');
-      assert.equal(await page.locator('#deliveredLoft').innerText(), '+15.0°');
+      assert.equal(await page.locator('#deliveredLoft').innerText(), '+16.4°');
       assert.equal(await page.locator('#faceNumber').inputValue(), '2');
       assert.notEqual(await page.locator('#scene').evaluate(el=>el.toDataURL()),planeBefore);
       await visibleTogether(page,'#scene','#leanNumber');
@@ -120,7 +128,7 @@ const {once} = require('node:events');
       // Click scrolls the lower input into the controls pane, as a user does.
       await page.locator('#loftNumber').click();
       await page.locator('#loftNumber').fill('30');
-      assert.equal(await page.locator('#deliveredLoft').innerText(), '+20.0°');
+      assert.equal(await page.locator('#deliveredLoft').innerText(), '+21.4°');
       await visibleTogether(page,'#scene','#loftNumber');
       await page.locator('#reset').click();
       await page.locator('#hand').selectOption('left');
@@ -137,7 +145,7 @@ const {once} = require('node:events');
       assert.equal(await page.locator('#club').inputValue(), 'driver');
       assert.equal(await page.locator('#faceNumber').inputValue(), '-5');
       assert.equal(await page.locator('#leanNumber').inputValue(), '8');
-      assert.equal(await page.locator('#deliveredLoft').innerText(), '+6.0°');
+      assert.equal(await page.locator('#deliveredLoft').innerText(), '+7.1°');
       await page.locator('#scene').focus();
       await page.keyboard.press('ArrowRight');
       await page.getByRole('button', {name: 'Top', exact: true}).click();
@@ -179,7 +187,8 @@ const {once} = require('node:events');
     assert.equal(await failedPage.evaluate(async () => (await caches.keys()).filter(k => k.startsWith('wsbco-simulators-')).length), 1);
     await setOffline(failure, true);
     await failedPage.goto(base + 'd-plane.html');
-    assert.equal(await failedPage.locator('#f2p').innerText(), '−2.0°');
+    await failedPage.locator('#scene[data-delivered-loft]').waitFor();
+    assert.equal(await failedPage.locator('#f2p').innerText(), '−4.3°');
     await failure.close();
     console.log('PASS interrupted download, retry, eviction repair, explicit update and old-cache cleanup');
     console.log('PASS all requested offline/touch browser checks');

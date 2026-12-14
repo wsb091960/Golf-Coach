@@ -193,3 +193,6 @@ CI runs 49228436202 and 49228460559 passed. PR49 merged to Dev cec0954; deployme
 
 ### GCIE-DIAG-04A-08A
 Added scoped results reader c61a3bd, explicit owner-only Dev GET endpoint 4259144, interactive video selector and refresh panel 02d1d17 in existing coaching template. Existing player unchanged. Read scope and denial tests added; CI pending. 04A-07B deployment live but owner integrated acceptance outstanding. Retry UI deferred until worker lifecycle verified. Browser/device acceptance, full HTTP auth regression and MasterDevLog synchronization pending. No production changes.
+
+### GCIE-DIAG-04A-08B
+Both CI runs 49229050933 and 49229056343 passed. PR50 merged into Dev at e00f5b1; Render deployment dep-dcfp043l550s739tqra0 initiated. Pending owner 04A-07B queue acceptance, live browser panel and device checks, full HTTP authorization verification, visual orientation and retry controls. MasterDevLog location unresolved. No production changes.

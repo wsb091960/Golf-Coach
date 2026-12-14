@@ -24,7 +24,7 @@ from fastapi.templating import Jinja2Templates
 from app.routers.auth import SESSION_COOKIE, owner_email, public_origin
 
 DEV = "golf-coach-pr31-r2-dev"
-PROD = "Golf-Coach"
+PROD = "wsbco-golf-coach"
 PROD_ORIGIN = "https://www.busterball.com"
 IS_PROD = os.getenv("RENDER_SERVICE_ID") == "srv-da6gfs2jnfac73aklojg"
 ORIGIN = PROD_ORIGIN if IS_PROD else f"https://{DEV}.onrender.com"

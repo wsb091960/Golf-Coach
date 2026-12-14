@@ -22,7 +22,7 @@ def test_navigation(site):
 def test_production_opt_in(site,monkeypatch):
     monkeypatch.setattr(c,"IS_PROD",True)
     monkeypatch.setattr(c,"ORIGIN",c.PROD_ORIGIN)
-    monkeypatch.setenv("RENDER_SERVICE_NAME",c.PROD)
+    monkeypatch.setenv("RENDER_SERVICE_NAME","wsbco-golf-coach")
     monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME","wsbco-golf-coach.onrender.com")
     monkeypatch.setenv("GOLF_PUBLIC_URL",c.PROD_ORIGIN)
     monkeypatch.setenv("ONLINE_INSTRUCTION_ENABLED","1")

@@ -107,6 +107,7 @@
 
             <nav class="sidebar-nav nav-list app-standard-navigation" aria-label="Primary">
                 {% set current_path = request.url.path if request else '' %}
+                {% if request.app.state.calendar_enabled and request.state.golf_owner %}<a class="sidebar-nav__link nav-item" href="/coach-calendar">Coach’s Calendar</a>{% endif %}
 {% if request.state.diagnostic_preview_enabled and request.state.golf_owner %}<a class="sidebar-nav__link nav-item" href="/performance-diagnostic">Performance Diagnostic (Preview)</a>{% endif %}
                 <div class="sidebar-nav__section">
                     <a class="sidebar-nav__link nav-item {% if current_path == '/dashboard' %}is-active active{% endif %}" href="/dashboard" {% if current_path == '/dashboard' %}aria-current="page"{% endif %}>

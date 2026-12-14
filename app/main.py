@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -59,6 +60,12 @@ app.mount(
 from app.routers.diagnostic_preview import router as diagnostic_preview_router
 app.include_router(diagnostic_preview_router)
 app.include_router(auth_router)
+from app.routers import coach_calendar
+app.state.calendar_enabled = coach_calendar.enabled()
+logging.getLogger("uvicorn.error").info("Coach Calendar enabled=%s", app.state.calendar_enabled)
+if app.state.calendar_enabled:
+    logging.getLogger("uvicorn.access").addFilter(coach_calendar.HideCode())
+    app.include_router(coach_calendar.router)
 app.include_router(public_home_router)
 app.include_router(dashboard_router)
 app.include_router(coach_assistant_router)

@@ -205,3 +205,6 @@ Synthetic end-to-end worker test c7c4518 and CI 7652837 passed run 49230104791: 
 
 ### GCIE-DIAG-04A-10 — Live acceptance status
 Owner submitted all eight gates as pending, not failed. Preserve synthetic regression pass and 18/21 device checks. Proposed execution: 10A live four R2 jobs; 10B two results/four links; 10C restart persistence; 10D Onform/P1–P10; 10E HTTP authorization; 10F retry implementation and verification; 10G closure. MasterDevLog synchronization outstanding. No production changes.
+
+### GCIE-DIAG-04A-10A / 10B — PASSED
+Owner Render Dev shell screenshot confirms FO1, DTL1, FO2, DTL2 queued and four processed jobs, two new results and two reused results, two unique persistent results, four original links, PRAGMA integrity_check ok, INTEGRATED QUEUE ACCEPTANCE PASSED. 04A-07B live integrated acceptance satisfied. Restart persistence, Onform/P1–P10, full HTTP authorization, retry controls and MasterDevLog synchronization remain pending. No production changes.

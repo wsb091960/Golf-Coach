@@ -163,3 +163,6 @@ Private retrieval module committed (4efd708); bounded streaming, size and option
 
 ### GCIE-DIAG-04A-03C
 Final retrieval and queue CI passed at 10270be (run 49226111603), including association rejection tests. PR 46 merged into Dev at e358088; Render deployment dep-dcfolatg1s2s73bbpir0 triggered. Live four-video retrieval, actual source, size, checksum and cleanup acceptance pending owner shell. No production changes. MasterDevLog unresolved.
+
+### GCIE-DIAG-04A-04 / 04B
+Processing foundation dfc53c8; FFprobe metadata, PyAV timestamps, OpenCV brightness/sharpness. Added av and headless OpenCV requirements and synthetic 30/60 fps decoding tests; owner reports Noah's recordings are 30–60 fps, exact metadata pending. Low FPS must limit impact/sequence confidence; no synthetic frames treated as evidence. CI pending; live retrieval acceptance, memory profiling, deployment and MasterDevLog pending. Development only.

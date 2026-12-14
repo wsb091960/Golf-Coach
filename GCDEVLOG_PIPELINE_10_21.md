@@ -225,3 +225,6 @@ Owner screenshot shows dedicated P-position tab, P4 highlighted and selected hea
 MediaPipe graph timestamp mismatch reported by owner. Reset detector per run, monotonic model timestamps separate from original video time, concurrent-run guard, cleanup, asset version and responsive strip correction. Mock lifecycle CI passed 49233397158. Real browser repeated detection and checkpoint confirmation pending. MasterDevLog outstanding. Development only.
 
 PR52 merged b7f04b3; Render Dev deployment dep-dcfpepff3r2c739m0hb0 initiated. Live acceptance pending. No production changes.
+
+### GC-VIDEO-ONFORM-01 — Immediate owner priority
+Owner requests practical original R2 video download for import into Onform instead of continued automated swing-analysis development. Pause GCIE-DIAG-04A corrective/acceptance expansion and subsequent automation work; retain existing code and evidence. Prioritize verifying existing authenticated original-video download on iPad, original file fidelity, Onform import and existing lesson workflow. No new production deployment authorized. MasterDevLog synchronization outstanding.

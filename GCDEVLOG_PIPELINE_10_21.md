@@ -202,3 +202,6 @@ Owner reported 18/21 checks passed, 0 reported failures: Chromebook, iPad, Andro
 
 ### GCIE-DIAG-04A-09 / 09B
 Synthetic end-to-end worker test c7c4518 and CI 7652837 passed run 49230104791: four jobs, two decodes, two reused results, four links, reopen and integrity. Local synthetic staging used; live R2 four-job acceptance remains pending. Owner device checks 18/21 retained. Onform/P1–P10, service restart persistence, full HTTP authorization and retry controls pending. MasterDevLog location unresolved. No production changes.
+
+### GCIE-DIAG-04A-10 — Live acceptance status
+Owner submitted all eight gates as pending, not failed. Preserve synthetic regression pass and 18/21 device checks. Proposed execution: 10A live four R2 jobs; 10B two results/four links; 10C restart persistence; 10D Onform/P1–P10; 10E HTTP authorization; 10F retry implementation and verification; 10G closure. MasterDevLog synchronization outstanding. No production changes.

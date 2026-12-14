@@ -166,3 +166,6 @@ Final retrieval and queue CI passed at 10270be (run 49226111603), including asso
 
 ### GCIE-DIAG-04A-04 / 04B
 Processing foundation dfc53c8; FFprobe metadata, PyAV timestamps, OpenCV brightness/sharpness. Added av and headless OpenCV requirements and synthetic 30/60 fps decoding tests; owner reports Noah's recordings are 30–60 fps, exact metadata pending. Low FPS must limit impact/sequence confidence; no synthetic frames treated as evidence. CI pending; live retrieval acceptance, memory profiling, deployment and MasterDevLog pending. Development only.
+
+### GCIE-DIAG-04A-04C
+Both processing CI runs 49226891982 and 49226912126 passed, including synthetic 30/60 fps decoding, timestamps, image quality, queue and retrieval. PR 47 merged to Dev at 1d7061c; Render deployment dep-dcfooaff3r2c739jvq7g initiated. Previous retrieval deployment confirmed live, but four-video R2 acceptance remains pending. Live dependency imports, actual metadata and memory profiling pending. MasterDevLog location unresolved. No production changes.

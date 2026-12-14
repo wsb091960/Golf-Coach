@@ -142,3 +142,6 @@ Coach supplied live Dev screenshot showing Connected, owner and Calendar access 
 
 #### GC-CALENDAR-03 acceptance · December 13, 2026 Pacific
 Render Dev dep-dcfm6obl550s739kn04g at b794258c verified private Google event creation, busy-time detection, same-slot retry, same-event reschedule and cancellation with read-back. Cleanup confirmed. Removed startup test. Anonymous Chrome visit showed only the private-link prompt. Nine scheduling Python tests and two JS interface tests passed, including authorization, link rotation and expiry, timeout reconciliation, seasonal offsets and stale edits. Signed-in physical-device walkthrough remains open before production review. No invitations sent.
+
+### 2026-12-13 Pacific — GC-CALENDAR-04 device test ready
+Dev deployment dep-dcfmat3l550s739l654g confirmed Calendar Test Golfer (f7b95a), four unbooked 30-minute times on Dec 22 and 23 at 10 am and 2 pm Pacific, and scoped student access until Dec 20 at 7:43 pm Pacific unless revoked or replaced. No calendar event created. Coach deep link selects only an authorized listed lesson. Removed the temporary seed after verification. Local duplicate-install and private-link check passed with Google mocked. 213 Python and 19 Node tests passed. Chromebook, iPad and Android acceptance by William remains pending. No production changes.

@@ -199,3 +199,6 @@ Both CI runs 49229050933 and 49229056343 passed. PR50 merged into Dev at e00f5b1
 
 ### GCIE-DIAG-04A-08B — Owner device acceptance
 Owner reported 18/21 checks passed, 0 reported failures: Chromebook, iPad, Android each 6/7. Panel, four-video selector, refresh, status, existing playback, layout/navigation passed on all three. Onform and P1–P10 controls unconfirmed on all three; carry into 04A-09. Integrated 04A-07B four-job/two-result acceptance remains unconfirmed. Core UI device acceptance passed, full acceptance pending. MasterDevLog synchronization unresolved. No production changes.
+
+### GCIE-DIAG-04A-09 / 09B
+Synthetic end-to-end worker test c7c4518 and CI 7652837 passed run 49230104791: four jobs, two decodes, two reused results, four links, reopen and integrity. Local synthetic staging used; live R2 four-job acceptance remains pending. Owner device checks 18/21 retained. Onform/P1–P10, service restart persistence, full HTTP authorization and retry controls pending. MasterDevLog location unresolved. No production changes.

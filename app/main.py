@@ -58,6 +58,13 @@ app.mount(
 )
 
 app.include_router(auth_router)
+from app.routers import coach_calendar, lesson_schedule
+app.state.calendar_enabled = coach_calendar.enabled()
+if app.state.calendar_enabled:
+    import logging
+    logging.getLogger("uvicorn.access").addFilter(coach_calendar.HideCode())
+    app.include_router(coach_calendar.router)
+    app.include_router(lesson_schedule.router)
 app.include_router(online_instruction_router)
 app.include_router(public_home_router)
 app.include_router(dashboard_router)

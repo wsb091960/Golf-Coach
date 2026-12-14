@@ -126,3 +126,6 @@ This is the numbered continuation of the GCDevLog beginning at #10. These are ap
 2. Automatic capture and retrieval of saved coaching cases is authorized. Build model updates as versioned batches and evaluate them against held-out cases before using a new version.
 3. Preserve earlier GCDevLog numbers; cross-reference #4–5 rather than overwriting.
 4. Promote items through Planned → In Progress → Verification → Complete with implementation and validation evidence; capture coach corrections where provided, without requiring per-case sign-off for saved lessons or knowledge reuse.
+
+### 2026-12-13 · GC-CALENDAR-05A–D release candidate
+Owner accepted Dev calendar. First screen goes to scheduling when connected. Settings contain Google controls. Production mapping uses read-only CRM registrations and online/video sessions. First CRM lesson retains the registration key. No intake migration or demo rows. Feature gated off by default. Tested synthetic backup and restore read, OAuth, scheduling and online instruction. Awaiting production OAuth configuration, verified production backup, preview approval and separate release approval. Do not merge until approved. See docs/calendar-release.md.

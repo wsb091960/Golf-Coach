@@ -91,6 +91,9 @@ def digest(value):
 
 
 def service_endpoint(path, method):
+    if path == "/learn/schedule" and method in {"GET", "POST"}:
+        from app.routers.coach_calendar import enabled
+        return enabled()
     if path in {'/', '/send-your-swing', '/login', '/auth/google/start', '/health'} and method in {'GET', 'HEAD'}:
         return True
     # The isolated branch preview exposes only a read-only synthetic coaching
@@ -164,7 +167,8 @@ class GolfOwnerAuthMiddleware(BaseHTTPMiddleware):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'DENY'
         response.headers['Content-Security-Policy'] = "frame-ancestors 'none'"
-        response.headers['Referrer-Policy'] = 'no-referrer'
+        response.headers['Referrer-Policy'] = (
+            'same-origin' if request.url.path.startswith('/coach-calendar') else 'no-referrer')
         if not request.url.path.startswith('/static/'):
             response.headers['Cache-Control'] = 'no-store'
         return response

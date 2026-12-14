@@ -190,3 +190,6 @@ Added transactional persistent result cache and job links, scoped by student/ses
 
 ### GCIE-DIAG-04A-07B
 CI runs 49228436202 and 49228460559 passed. PR49 merged to Dev cec0954; deployment dep-dcfotovf3r2c739kgnbg initiated. Owner shell acceptance pending four jobs/two results/four links, repeat enqueue idempotence and database reopen. Actual service restart and long retrieval lease verification remain pending. Worker manual only. MasterDevLog unresolved. No production changes.
+
+### GCIE-DIAG-04A-08A
+Added scoped results reader c61a3bd, explicit owner-only Dev GET endpoint 4259144, interactive video selector and refresh panel 02d1d17 in existing coaching template. Existing player unchanged. Read scope and denial tests added; CI pending. 04A-07B deployment live but owner integrated acceptance outstanding. Retry UI deferred until worker lifecycle verified. Browser/device acceptance, full HTTP auth regression and MasterDevLog synchronization pending. No production changes.

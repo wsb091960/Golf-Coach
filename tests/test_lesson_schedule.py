@@ -125,3 +125,25 @@ def test_offsets(monkeypatch):
     monkeypatch.setattr(s,"datetime",Fixed)
     assert s.start_time("2027-02-05T09:00")=="2027-02-05T17:00:00+00:00"
     assert s.start_time("2027-06-05T09:00")=="2027-06-05T16:00:00+00:00"
+
+
+def test_expiry_and_rotation(calendar, monkeypatch):
+    b = calendar
+    new = b.coach("invite").json()["link"].split("#")[1]
+    assert b.guest().status_code == 403
+    b.token = new
+    assert b.guest().status_code == 200
+    later = s.time.time() + 8 * 86400
+    monkeypatch.setattr(s.time, "time", lambda: later)
+    assert b.guest().status_code == 403
+
+
+def test_read_timeout_does_not_duplicate(calendar, monkeypatch):
+    b = calendar
+    slot = b.coach("offer", slot=future(2)).json()["slots"][0]
+    with monkeypatch.context() as mp:
+        mp.setattr(s, "read", Mock(side_effect=HTTPException(503)))
+        assert b.guest(action="book", slot=slot).status_code == 503
+    assert b.guest(action="book", slot=slot).status_code == 409
+    assert b.guest().json()["start"] == slot
+    assert len(b.events) == 1

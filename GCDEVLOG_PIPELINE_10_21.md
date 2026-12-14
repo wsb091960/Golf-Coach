@@ -139,3 +139,6 @@ Coach supplied live Dev screenshot showing Connected, owner and Calendar access 
 
 ### 2026-12-13 — GC-CALENDAR-03 · Dev lesson scheduling
 02H accepted by coach after refresh. Dev only, primary Google Calendar. Owner chooses a video lesson, offers 30-minute Pacific times and manages the appointment. Seven-day bearer links are scoped to one lesson and independent of upload completion. Replace or revoke from the owner page. No guest invitations or email. Local tests cover scoped access, conflicts, lifecycle, stale versions and DST. Pending Render synthetic lifecycle verification. Production remains unchanged pending review.
+
+#### GC-CALENDAR-03 acceptance · December 13, 2026 Pacific
+Render Dev dep-dcfm6obl550s739kn04g at b794258c verified private Google event creation, busy-time detection, same-slot retry, same-event reschedule and cancellation with read-back. Cleanup confirmed. Removed startup test. Anonymous Chrome visit showed only the private-link prompt. Nine scheduling Python tests and two JS interface tests passed, including authorization, link rotation and expiry, timeout reconciliation, seasonal offsets and stale edits. Signed-in physical-device walkthrough remains open before production review. No invitations sent.

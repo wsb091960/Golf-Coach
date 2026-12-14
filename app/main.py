@@ -148,11 +148,3 @@ app.state.experimental_biomechanics_enabled = os.getenv("RENDER_SERVICE_NAME") =
 if app.state.experimental_biomechanics_enabled:
     from app.experimental_biomechanics.api import router as experimental_biomechanics_router
     app.include_router(experimental_biomechanics_router)
-
-# One-time synthetic acceptance on the named development disk.
-if app.state.calendar_enabled and os.getenv("GOLF_INTAKE_DEV") == "1":
-    try:
-        from scripts.calendar_acceptance import run
-        run()
-    except Exception as exc:
-        print("GC-CALENDAR-03 failed", type(exc).__name__, getattr(exc,"status_code",0), flush=True)

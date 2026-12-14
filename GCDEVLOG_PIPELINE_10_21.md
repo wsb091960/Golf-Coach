@@ -169,3 +169,6 @@ Processing foundation dfc53c8; FFprobe metadata, PyAV timestamps, OpenCV brightn
 
 ### GCIE-DIAG-04A-04C
 Both processing CI runs 49226891982 and 49226912126 passed, including synthetic 30/60 fps decoding, timestamps, image quality, queue and retrieval. PR 47 merged to Dev at 1d7061c; Render deployment dep-dcfooaff3r2c739jvq7g initiated. Previous retrieval deployment confirmed live, but four-video R2 acceptance remains pending. Live dependency imports, actual metadata and memory profiling pending. MasterDevLog location unresolved. No production changes.
+
+### GCIE-DIAG-04A-05 partial live acceptance
+Owner shell screenshot confirms real decoding and checksum verification. Unidentified preceding video: 1280x720 H264, average 58.32 fps, nominal 120, duration 8.4878 s, 495 frames, zero missing timestamps, 14 non-increasing timestamps, rotation -90, brightness 123.72, Laplacian variance 1852.06, process peak RSS 182.07 MB, cleanup true. DTL1: R2, 15.64 MB, checksum true, 1280x720 H264, average 94.58 fps, nominal 120, duration 10.244933 s, rotation -90; decoding still running in screenshot. Require orientation normalization and timestamp anomaly handling before biomechanics. Full four-video acceptance pending. MasterDevLog unresolved. No production changes.

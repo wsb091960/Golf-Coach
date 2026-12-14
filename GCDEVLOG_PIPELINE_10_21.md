@@ -157,3 +157,6 @@ Both isolated queue CI runs passed (49225473198, 49225486947). PR 45 merged into
 
 ### GCIE-DIAG-04A-02C — Live initialization acceptance
 Owner Development shell screenshot confirms database integrity ok, zero jobs, queue database exists at /opt/render/project/src/app/data/video_analysis_queue.db, persistent disk mount true and DEVELOPMENT QUEUE VERIFIED. Initialization accepted; restart survival not yet empirically tested. No videos queued or processed. Next 04A-03 private R2 retrieval. MasterDevLog location unresolved. No production changes.
+
+### GCIE-DIAG-04A-03 / 03B
+Private retrieval module committed (4efd708); bounded streaming, size and optional SHA256 checks, temporary cleanup, original video association validation, Dev-only guard. Retrieval tests cover remote success, length/checksum corruption, local cleanup on consumer error, remote failure; CI also runs queue tests. Association-specific tests and live R2 retrieval remain outstanding. No production changes. MasterDevLog location unresolved.

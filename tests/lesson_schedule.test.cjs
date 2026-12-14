@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-function screen(owner) {
+function screen(owner,search="") {
   const script = fs.readFileSync('app/templates/schedule.html','utf8')
     .split('<script>')[1].split('</script>')[0].replace('{{ csrf|tojson }}', JSON.stringify(owner?'csrf':''));
   const elements = {}, calls = [];
@@ -15,7 +15,7 @@ function screen(owner) {
   const slot = '2027-07-01T16:00:00+00:00';
   const context = {
     document:{getElementById:get, createElement:element,querySelectorAll:()=>[]},
-    location:{pathname:owner?'/coach-calendar/lessons':'/learn/schedule',hash:'#student-secret'},
+    URLSearchParams, location:{search,pathname:owner?'/coach-calendar/lessons':'/learn/schedule',hash:'#student-secret'},
     Option:class {constructor(label,value){this.value=value}},
     history:{replaceState(){}}, sessionStorage:{setItem(){}},confirm:()=>true,
     fetch:async (path,options)=>{
@@ -59,4 +59,15 @@ test('student sends link in header, books and cancels with saved version',async(
   await tick();
   assert.equal(calls.at(-1).cmd.version,'new');
   assert.equal(get('cancel').hidden,true);
+});
+
+test('coach deep link opens only a listed lesson',async()=>{
+  const {get,calls}=screen(true,'?lesson=A');
+  await tick();
+  assert.equal(get('lesson').value,'A');
+  assert.equal(calls.at(-1).cmd.lesson,'A');
+  assert.equal(get('panel').hidden,false);
+  const unknown=screen(true,'?lesson=unknown');
+  await tick();
+  assert.equal(unknown.calls.length,1);
 });

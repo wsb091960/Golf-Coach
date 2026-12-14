@@ -211,3 +211,6 @@ Owner Render Dev shell screenshot confirms FO1, DTL1, FO2, DTL2 queued and four 
 
 ### GCIE-DIAG-04A-10C — PASSED
 Owner post-restart Render Dev shell screenshot confirms changed instance, mounted persistent disk, four completed jobs, two unique results, four original links, integrity ok, zero videos reprocessed by read-only test, POST-RESTART PERSISTENCE PASSED. Remaining: Onform/P1–P10, full HTTP authorization, retry controls, final closure and MasterDevLog synchronization. No production changes.
+
+### GCIE-DIAG-04A-10D — Partial acceptance
+Owner screenshot confirms live post-restart coach panel FO1 processed, attempts 1, identical FO2, avg FPS 58.318999, duration 8.4878s, 495 frames, normalized 720x1280, 481 valid and 14 duplicate timestamps, timing and visual orientation warnings displayed. Onform ZIP/OCR controls and biomechanics section visible; functional Onform/P1–P10 acceptance remains pending. MasterDevLog synchronization outstanding. No production changes.

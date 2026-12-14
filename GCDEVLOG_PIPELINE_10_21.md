@@ -220,3 +220,6 @@ Owner reports no P-positions work in live Dev Coaching Analysis. Mark functional
 
 ### GCIE-DIAG-04A-10D-01 — Diagnostic evidence
 Owner screenshot shows dedicated P-position tab, P4 highlighted and selected heading P4, blank timing/frame and biomechanical fields, manual source. Selection visually works; automatic data absent. P10 partially clipped at current viewport. Manual capture/save and pose candidate detection not verified. Do not fabricate checkpoint values. MasterDevLog pending; no production changes.
+
+### GCIE-DIAG-04A-10D-02 / 03
+MediaPipe graph timestamp mismatch reported by owner. Reset detector per run, monotonic model timestamps separate from original video time, concurrent-run guard, cleanup, asset version and responsive strip correction. Mock lifecycle CI passed 49233397158. Real browser repeated detection and checkpoint confirmation pending. MasterDevLog outstanding. Development only.

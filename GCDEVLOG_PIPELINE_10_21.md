@@ -163,3 +163,6 @@ Committed owner-only GET /coach-calendar/events with bounded timezone-aware date
 
 #### GC-CALENDAR-06A-01B — Regression gate
 Added master endpoint integration and invalid-range tests in tests/test_lesson_schedule.py (66051ace2d192fa23355324418adf439759ffce9). Draft PR #53 targets release/gc-calendar-05, not production. No workflow runs returned at initial check; execution and passing results not verified. UI phase 06A-02 remains gated. MasterDevLog location unverified. No merge or deployment.
+
+#### GC-CALENDAR-06A-01C — CI corrective action
+No push or PR workflows returned for 805cd28e8115ec91dcf5e9406f830862ef6c0ab6. Added dedicated read-only GitHub Actions workflow master-calendar-regression.yml targeting development branch and release-base PRs, running three calendar Python test suites (3904cb3f61acfc6cfa90753fd4ca45863a2ed5e5). Awaiting verified execution; no deployment or merge. UI gated; MasterDevLog location unverified.

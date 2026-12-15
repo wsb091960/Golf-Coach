@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block page_styles %}
+<link rel="stylesheet" href="/static/css/master_calendar.css">
+{% endblock %}
+{% block content %}
+<section class="card master-calendar" aria-label="Master coach calendar">
+  <div class="mc-toolbar">
+    <button type="button" id="mc-prev" aria-label="Previous period">‹</button>
+    <button type="button" id="mc-today">Today</button>
+    <button type="button" id="mc-next" aria-label="Next period">›</button>
+    <h2 id="mc-title"></h2>
+    <div role="group" aria-label="Calendar view">
+      <button type="button" data-view="month">Month</button>
+      <button type="button" data-view="week">Week</button>
+      <button type="button" data-view="day">Day</button>
+    </div>
+  </div>
+  <p>Pacific Time · <a href="/coach-calendar/lessons">Manage lesson appointments</a> · <a href="/coach-calendar/settings">Settings</a></p>
+  <div class="mc-legend"><span class="mc-lesson">Lesson</span><span class="mc-commitment">Google commitment</span><span class="mc-offer">Offered (not verified available)</span></div>
+  <p id="mc-status" role="status" aria-live="polite"></p>
+  <div class="mc-scroll"><div id="mc-grid"></div></div>
+  <section id="mc-detail" aria-live="polite" hidden><h3>Appointment details</h3><p id="mc-detail-text"></p><a href="/coach-calendar/lessons">Manage lesson appointments</a><button type="button" id="mc-close">Close</button></section>
+</section>
+{% endblock %}
+{% block page_scripts %}
+<script src="/static/js/master_calendar.js" defer></script>
+{% endblock %}

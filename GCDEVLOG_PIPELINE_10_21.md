@@ -150,3 +150,31 @@ On release commit 4d65a838bc0099176bf864dd6fb8ab29d661fb1f, all three fresh GitH
 
 #### GC-CALENDAR-05E-05 · Production shell acceptance
 Owner supplied shell screenshots: /var/data/golf_coach.db 39.38 MB; integrity OK; 10 foreign-key violations (online_submissions 6, online_student_invites 1, swing_analyses 3). Private backup /var/data/backups/pre-calendar-20261214-050136.db integrity OK, reference tuples match, SHA256 generated, BACKUP VERIFIED True. Read-only scheduling query returned 2 eligible rows, 2 unique keys, zero duplicates. Existing violations remain unresolved; no data repair or deployment performed. Conditional owner deployment approval received; credentials and final safety checks pending. MasterDevLog location outstanding.
+
+
+### GC-CALENDAR-06 — Interactive Calendar UI Redesign (2026-12-14 Pacific)
+High priority; development only. Owner requests a traditional calendar instead of appointment lists. Add month/week/day views, date navigation, clickable slots and appointments, color-coded lesson types, safe rescheduling and cancellation, and student-only offered availability. Preserve existing scheduling API, authorization, version checks, Google OAuth, CRM, QR registration, R2 media and records. Use FullCalendar.js subject to dependency and browser compatibility review. Existing schedule.html is a shared coach/student template; current API returns selected-lesson slots, not an aggregate coach calendar. Aggregate view requires owner-only endpoint and privacy tests. Test Chromebook, iPad and Android; show owner before production. Development branch dev/gc-calendar-06 based on release/gc-calendar-05; production release gates remain independent. Status: planned, source inspected; implementation and tests pending. MasterDevLog location not verified.
+
+#### GC-CALENDAR-06 — Unified Master Coach’s Calendar scope clarification
+Owner requires one master calendar with all students and appointments visible without selecting a student: golf lessons, online video lessons, swing analysis, follow-ups, Google Calendar commitments, available and blocked times. 06A-01 aggregate owner-only data integration; 06A-02 month/week/day interface; 06A-03 appointment management and synchronization; 06A-04 student-specific availability and privacy; 06A-05 regression, Render Development deployment and device acceptance. Preserve existing records, authorization and scheduling checks. Owner approval before production. Complete as much as possible in Chat. Functional implementation pending; MasterDevLog location unverified.
+
+#### GC-CALENDAR-06A-01 — Initial unified endpoint (2026-12-14)
+Committed owner-only GET /coach-calendar/events with bounded timezone-aware date ranges, paginated primary Google Calendar events, read-only appointment mapping and offered slots, no-store response and existing owner authorization. Offers are not verified availability; all events read-only for now. Primary calendar only; other lesson types and secondary calendars not yet integrated. Source commit 253d625b307f8eea061225a875f00f098239c7a9. Tests and deployment pending; phase not accepted. MasterDevLog location unverified. No production changes.
+
+#### GC-CALENDAR-06A-01B — Regression gate
+Added master endpoint integration and invalid-range tests in tests/test_lesson_schedule.py (66051ace2d192fa23355324418adf439759ffce9). Draft PR #53 targets release/gc-calendar-05, not production. No workflow runs returned at initial check; execution and passing results not verified. UI phase 06A-02 remains gated. MasterDevLog location unverified. No merge or deployment.
+
+#### GC-CALENDAR-06A-01C — CI corrective action
+No push or PR workflows returned for 805cd28e8115ec91dcf5e9406f830862ef6c0ab6. Added dedicated read-only GitHub Actions workflow master-calendar-regression.yml targeting development branch and release-base PRs, running three calendar Python test suites (3904cb3f61acfc6cfa90753fd4ca45863a2ed5e5). Awaiting verified execution; no deployment or merge. UI gated; MasterDevLog location unverified.
+
+#### GC-CALENDAR-06A-01D — Dedicated CI verified
+All four dedicated push/PR runs succeeded: 49434091953, 49434099234, 49434105896, 49434112424. Latest PR job 152166533087 explicitly confirms pytest step for test_coach_calendar.py, test_lesson_schedule.py and test_calendar_release.py succeeded. Initial endpoint regression gate passed; proceed to 06A-02. Primary calendar and existing lesson types only; live acceptance, additional sources and MasterDevLog location remain pending. No merge or deployment.
+
+#### GC-CALENDAR-06A-02 — Initial calendar UI
+Added master_calendar.html, local master_calendar.js and master_calendar.css, owner-only development /coach-calendar/master page and development default redirect. Month/week/day, navigation, Pacific display, event detail, color categories and existing management link. Chose local JS rather than FullCalendar CDN to avoid external script access to private calendar data; no external dependency. Week/day currently hourly rows with event starts, not duration-proportional blocks; narrow screens scroll. Offers not verified availability. Browser tests, full regression and deployment pending; additional lesson types and calendars pending. MasterDevLog location unverified. No production deployment.
+
+#### GC-CALENDAR-06A-02B — UI regression correction
+CI run 49435080748: 34 passed, 1 failed (legacy navigation expectation). Updated test to assert development master redirect and production legacy redirect plus master page 404 (8caae3d3615c71d59fa47d6b3e71162f5ebc0f96). Fresh CI, browser verification and deployment pending. MasterDevLog location unverified. No production changes.
+
+#### GC-CALENDAR-06A-02C — Corrected CI verified; deployment blocked
+Push run 49442657958 and PR run 49442667590 passed on b79edf8daac4ca81dca5140c3a659d034608d126. Render Development srv-dc9433navr4c73c0gpog is configured for feature/r2-media-storage with autoDeploy off, not dev/gc-calendar-06. Available Render connector cannot change web service branch or deploy specific commit. Do not redeploy wrong branch or overwrite development work. Reconcile branch differences before switching/deploying. Browser acceptance pending; MasterDevLog location unverified. No production or Render changes.

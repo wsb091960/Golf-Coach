@@ -170,7 +170,7 @@ def access_token(data, save, force=False):
 def calendar_home(request: Request):
     authorize(request)
     with vault() as (data, _):
-        return RedirectResponse(PAGE + ("/lessons" if "token" in data else "/settings"), 303)
+        return RedirectResponse(PAGE + (("/lessons" if IS_PROD else "/master") if "token" in data else "/settings"), 303)
 
 
 @router.get(PAGE + "/settings")
@@ -242,3 +242,15 @@ def disconnect(request: Request, csrf: str = Form(...)):
         data.clear()
         save()
     return RedirectResponse(PAGE, 303)
+
+
+@router.get(PAGE + "/master")
+def master_calendar_page(request: Request):
+    authorize(request)
+    if IS_PROD:
+        raise HTTPException(404)
+    with vault() as (data, _):
+        if "token" not in data:
+            return RedirectResponse(PAGE + "/settings", 303)
+    return templates.TemplateResponse(request=request, name="master_calendar.html",
+        context=dict(page_title="Coach’s Calendar"))

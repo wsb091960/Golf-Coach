@@ -175,3 +175,6 @@ Added master_calendar.html, local master_calendar.js and master_calendar.css, ow
 
 #### GC-CALENDAR-06A-02B — UI regression correction
 CI run 49435080748: 34 passed, 1 failed (legacy navigation expectation). Updated test to assert development master redirect and production legacy redirect plus master page 404 (8caae3d3615c71d59fa47d6b3e71162f5ebc0f96). Fresh CI, browser verification and deployment pending. MasterDevLog location unverified. No production changes.
+
+#### GC-CALENDAR-06A-02C — Corrected CI verified; deployment blocked
+Push run 49442657958 and PR run 49442667590 passed on b79edf8daac4ca81dca5140c3a659d034608d126. Render Development srv-dc9433navr4c73c0gpog is configured for feature/r2-media-storage with autoDeploy off, not dev/gc-calendar-06. Available Render connector cannot change web service branch or deploy specific commit. Do not redeploy wrong branch or overwrite development work. Reconcile branch differences before switching/deploying. Browser acceptance pending; MasterDevLog location unverified. No production or Render changes.

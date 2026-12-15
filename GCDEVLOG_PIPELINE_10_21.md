@@ -169,3 +169,6 @@ No push or PR workflows returned for 805cd28e8115ec91dcf5e9406f830862ef6c0ab6. A
 
 #### GC-CALENDAR-06A-01D — Dedicated CI verified
 All four dedicated push/PR runs succeeded: 49434091953, 49434099234, 49434105896, 49434112424. Latest PR job 152166533087 explicitly confirms pytest step for test_coach_calendar.py, test_lesson_schedule.py and test_calendar_release.py succeeded. Initial endpoint regression gate passed; proceed to 06A-02. Primary calendar and existing lesson types only; live acceptance, additional sources and MasterDevLog location remain pending. No merge or deployment.
+
+#### GC-CALENDAR-06A-02 — Initial calendar UI
+Added master_calendar.html, local master_calendar.js and master_calendar.css, owner-only development /coach-calendar/master page and development default redirect. Month/week/day, navigation, Pacific display, event detail, color categories and existing management link. Chose local JS rather than FullCalendar CDN to avoid external script access to private calendar data; no external dependency. Week/day currently hourly rows with event starts, not duration-proportional blocks; narrow screens scroll. Offers not verified availability. Browser tests, full regression and deployment pending; additional lesson types and calendars pending. MasterDevLog location unverified. No production deployment.

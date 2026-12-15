@@ -166,3 +166,6 @@ Added master endpoint integration and invalid-range tests in tests/test_lesson_s
 
 #### GC-CALENDAR-06A-01C — CI corrective action
 No push or PR workflows returned for 805cd28e8115ec91dcf5e9406f830862ef6c0ab6. Added dedicated read-only GitHub Actions workflow master-calendar-regression.yml targeting development branch and release-base PRs, running three calendar Python test suites (3904cb3f61acfc6cfa90753fd4ca45863a2ed5e5). Awaiting verified execution; no deployment or merge. UI gated; MasterDevLog location unverified.
+
+#### GC-CALENDAR-06A-01D — Dedicated CI verified
+All four dedicated push/PR runs succeeded: 49434091953, 49434099234, 49434105896, 49434112424. Latest PR job 152166533087 explicitly confirms pytest step for test_coach_calendar.py, test_lesson_schedule.py and test_calendar_release.py succeeded. Initial endpoint regression gate passed; proceed to 06A-02. Primary calendar and existing lesson types only; live acceptance, additional sources and MasterDevLog location remain pending. No merge or deployment.

@@ -170,7 +170,7 @@ def access_token(data, save, force=False):
 def calendar_home(request: Request):
     authorize(request)
     with vault() as (data, _):
-        return RedirectResponse(PAGE + ("/lessons" if "token" in data else "/settings"), 303)
+        return RedirectResponse(PAGE + (("/lessons" if IS_PROD else "/master") if "token" in data else "/settings"), 303)
 
 
 @router.get(PAGE + "/settings")

@@ -237,3 +237,78 @@ def student(request: Request, cmd: Action):
     if len(token) != 43:
         raise HTTPException(403, "Open your private scheduling link.")
     return schedule(cmd,token)
+
+
+def master_events(start, end):
+    """Owner-only projection of primary calendar events and existing lesson offers."""
+    try:
+        lower, upper = (datetime.fromisoformat(v.replace("Z", "+00:00")) for v in (start, end))
+        if lower.tzinfo is None or upper.tzinfo is None or not timedelta(0) < upper-lower <= timedelta(days=93):
+            raise ValueError()
+    except (ValueError, OverflowError):
+        raise HTTPException(422, "Choose a timezone-aware calendar range of up to 93 days.")
+    lower, upper = lower.astimezone(UTC), upper.astimezone(UTC)
+    choices = lessons()
+    with cal.vault() as (data, save):
+        access = cal.access_token(data, save)
+        mapping, offers = {}, []
+        path = cal.DISK / ".appointments.sqlite"
+        if path.exists():
+            with closing(sqlite3.connect(path.as_uri()+"?mode=ro", uri=True)) as db:
+                tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                if "links" in tables:
+                    mapping = {event: lesson for lesson, event in db.execute(
+                        "SELECT lesson,event FROM links WHERE event IS NOT NULL") if lesson in choices}
+                if "offers" in tables:
+                    offers = list(db.execute("SELECT lesson,slot FROM offers"))
+        events, seen, page = [], set(), None
+        for _ in range(20):
+            params = dict(timeMin=lower.isoformat(), timeMax=upper.isoformat(),
+                          singleEvents="true", maxResults=250, showDeleted="false",
+                          fields="nextPageToken,items(id,summary,status,start,end,etag,transparency,extendedProperties)")
+            if page:
+                params["pageToken"] = page
+            result = api(access, "GET", params=params)
+            for item in result.get("items", []):
+                key = item.get("id")
+                if not key or key in seen or item.get("status") == "cancelled":
+                    continue
+                begin, finish = item.get("start", {}), item.get("end", {})
+                a, b = begin.get("dateTime") or begin.get("date"), finish.get("dateTime") or finish.get("date")
+                if not a or not b:
+                    continue
+                seen.add(key)
+                lesson = mapping.get(key)
+                if item.get("extendedProperties", {}).get("private", {}).get("wsbco") != key:
+                    lesson = None
+                events.append(dict(id=key, title=choices[lesson] if lesson else item.get("summary") or "Google Calendar commitment",
+                                   start=a, end=b, allDay="date" in begin,
+                                   editable=False, extendedProps=dict(kind="lesson" if lesson else "commitment",
+                                   lesson=lesson, version=item.get("etag") if lesson else None,
+                                   busy=item.get("transparency") != "transparent")))
+            page = result.get("nextPageToken")
+            if not page:
+                break
+        else:
+            raise HTTPException(503, "Calendar range contains too many events. Choose a shorter range.")
+        for lesson, slot in offers:
+            if lesson not in choices:
+                continue
+            try:
+                instant = datetime.fromisoformat(slot)
+                if instant.tzinfo is None or not max(lower, datetime.now(UTC)) <= instant < upper:
+                    continue
+            except (ValueError, TypeError):
+                continue
+            events.append(dict(id="offer-"+digest(lesson+"/"+slot), title="Offered · "+choices[lesson],
+                               start=instant.isoformat(), end=(instant+DURATION).isoformat(),
+                               allDay=False, editable=False, extendedProps=dict(kind="offer", lesson=lesson,
+                               busy=False, availabilityVerified=False)))
+        return {"events": events, "calendar": "primary", "timeZone": "America/Los_Angeles"}
+
+
+@router.get(cal.PAGE + "/events")
+def owner_events(request: Request, start: str, end: str):
+    cal.authorize(request)
+    from fastapi.responses import JSONResponse
+    return JSONResponse(master_events(start, end), headers={"Cache-Control": "no-store"})

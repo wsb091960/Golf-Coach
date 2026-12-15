@@ -13,10 +13,14 @@ from scripts.calendar_backup import backup
 from test_coach_calendar import site, begin
 
 
-def test_navigation(site):
+def test_navigation(site, monkeypatch):
     assert site.get(c.PAGE).headers["location"] == "/coach-calendar/settings"
     site.get(c.CALLBACK, params=begin(site))
+    assert site.get(c.PAGE).headers["location"] == "/coach-calendar/master"
+    monkeypatch.setattr(c, "IS_PROD", True)
+    monkeypatch.setattr(c, "enabled", lambda: True)
     assert site.get(c.PAGE).headers["location"] == "/coach-calendar/lessons"
+    assert site.get(c.PAGE + "/master").status_code == 404
 
 
 def test_production_opt_in(site,monkeypatch):

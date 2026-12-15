@@ -172,3 +172,6 @@ All four dedicated push/PR runs succeeded: 49434091953, 49434099234, 49434105896
 
 #### GC-CALENDAR-06A-02 — Initial calendar UI
 Added master_calendar.html, local master_calendar.js and master_calendar.css, owner-only development /coach-calendar/master page and development default redirect. Month/week/day, navigation, Pacific display, event detail, color categories and existing management link. Chose local JS rather than FullCalendar CDN to avoid external script access to private calendar data; no external dependency. Week/day currently hourly rows with event starts, not duration-proportional blocks; narrow screens scroll. Offers not verified availability. Browser tests, full regression and deployment pending; additional lesson types and calendars pending. MasterDevLog location unverified. No production deployment.
+
+#### GC-CALENDAR-06A-02B — UI regression correction
+CI run 49435080748: 34 passed, 1 failed (legacy navigation expectation). Updated test to assert development master redirect and production legacy redirect plus master page 404 (8caae3d3615c71d59fa47d6b3e71162f5ebc0f96). Fresh CI, browser verification and deployment pending. MasterDevLog location unverified. No production changes.

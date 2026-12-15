@@ -147,3 +147,45 @@ def test_read_timeout_does_not_duplicate(calendar, monkeypatch):
     assert b.guest(action="book", slot=slot).status_code == 409
     assert b.guest().json()["start"] == slot
     assert len(b.events) == 1
+
+
+def test_master_events(calendar, monkeypatch):
+    b = calendar
+    slot = b.coach("offer", slot=future(2)).json()["slots"][0]
+    assert b.coach("book", slot=slot).status_code == 200
+    other = b.coach("offer", lesson="B", slot=future(3)).json()["slots"][0]
+    event = next(iter(b.events.values()))
+    commitment = dict(id="external", summary="Personal commitment",
+                      start={"dateTime":other}, end={"dateTime":(datetime.fromisoformat(other)+timedelta(hours=1)).isoformat()})
+    calls = []
+    def listing(access, method, **kwargs):
+        assert method == "GET"
+        calls.append(kwargs["params"])
+        if len(calls) == 1:
+            return {"items":[event, commitment], "nextPageToken":"next"}
+        return {"items":[event, dict(commitment,id="cancelled",status="cancelled")]}
+    monkeypatch.setattr(s,"api",listing)
+    params = dict(start=datetime.now(timezone.utc).isoformat(),
+                  end=(datetime.now(timezone.utc)+timedelta(days=7)).isoformat())
+    response = b.get(c.PAGE+"/events",params=params)
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    rows = response.json()["events"]
+    assert len([e for e in rows if e["extendedProps"]["kind"]=="lesson"]) == 1
+    assert len([e for e in rows if e["extendedProps"]["kind"]=="commitment"]) == 1
+    assert any(e["extendedProps"]["kind"]=="offer" and e["extendedProps"]["lesson"]=="B" for e in rows)
+    assert all(not e["editable"] for e in rows)
+    assert calls[1]["pageToken"] == "next"
+    b.cookies.clear()
+    assert b.get(c.PAGE+"/events",params=params).status_code in (401,403)
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("start,end",[
+    ("bad","bad"), ("2027-01-01","2027-01-02"),
+    ("2027-01-02T00:00:00Z","2027-01-01T00:00:00Z"),
+    ("2027-01-01T00:00:00Z","2027-06-01T00:00:00Z")])
+def test_master_invalid_range(start,end):
+    with pytest.raises(HTTPException) as err:
+        s.master_events(start,end)
+    assert err.value.status_code == 422

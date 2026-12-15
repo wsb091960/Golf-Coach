@@ -160,3 +160,6 @@ Owner requires one master calendar with all students and appointments visible wi
 
 #### GC-CALENDAR-06A-01 — Initial unified endpoint (2026-12-14)
 Committed owner-only GET /coach-calendar/events with bounded timezone-aware date ranges, paginated primary Google Calendar events, read-only appointment mapping and offered slots, no-store response and existing owner authorization. Offers are not verified availability; all events read-only for now. Primary calendar only; other lesson types and secondary calendars not yet integrated. Source commit 253d625b307f8eea061225a875f00f098239c7a9. Tests and deployment pending; phase not accepted. MasterDevLog location unverified. No production changes.
+
+#### GC-CALENDAR-06A-01B — Regression gate
+Added master endpoint integration and invalid-range tests in tests/test_lesson_schedule.py (66051ace2d192fa23355324418adf439759ffce9). Draft PR #53 targets release/gc-calendar-05, not production. No workflow runs returned at initial check; execution and passing results not verified. UI phase 06A-02 remains gated. MasterDevLog location unverified. No merge or deployment.

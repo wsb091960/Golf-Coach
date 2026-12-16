@@ -278,3 +278,6 @@ Preserve PGA teaching hierarchy and smallest safe testable change; distinguish R
 
 ### WSBCO-LOCAL-DEV-01B — PostgreSQL query acceptance (2026-12-15)
 Owner screenshot confirms SELECT version() returned one row, PostgreSQL 15.20 x86_64. SQL smoke test passed. n8n Docker installation next; stop unused PostgreSQL and Ollama services to conserve RAM. No production changes. MasterDevLog synchronization outstanding.
+
+### WSBCO-LOCAL-DEV-01B — n8n installation blocker (2026-12-15)
+Owner screenshot confirms n8n_data volume created; image pull failed during layer registration with archive/tar: invalid tar header. n8n not operational. Next verify Docker version and disk availability, retry image pull, investigate compatibility if repeated. Preserve volumes and existing applications. No production changes. MasterDevLog synchronization outstanding.

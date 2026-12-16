@@ -275,3 +275,6 @@ Status: Owner-directed development workstream within GCIE; planned, not implemen
 - 03: Source-grounded RAG; 04: deterministic Python D-Plane, trajectory, Garmin R10 and biomechanics integration; 05: video and physical-screen integration.
 - 06: consented/deidentified coach-approved training datasets; 07: evaluate and fine-tune licensed open-weight model to produce specialized WSBCO weights, subject to resources; 08: held-out validation of physics, terminology, recommendations, abstention and longitudinal outcomes; 09: separately authorized production integration.
 Preserve PGA teaching hierarchy and smallest safe testable change; distinguish RAG from fine-tuning. Chromebook for initial CPU experiments; cloud GPU may be required later, no spending authorized. No production changes. Next: WSBCO-LLM-01 benchmark suite and baseline Qwen test.
+
+### WSBCO-LOCAL-DEV-01B — PostgreSQL query acceptance (2026-12-15)
+Owner screenshot confirms SELECT version() returned one row, PostgreSQL 15.20 x86_64. SQL smoke test passed. n8n Docker installation next; stop unused PostgreSQL and Ollama services to conserve RAM. No production changes. MasterDevLog synchronization outstanding.

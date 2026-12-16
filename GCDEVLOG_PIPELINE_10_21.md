@@ -284,3 +284,6 @@ Owner screenshot confirms n8n_data volume created; image pull failed during laye
 
 ### WSBCO-LOCAL-DEV-01B — Docker compatibility investigation (2026-12-15)
 Owner screenshots confirm Docker 20.10.24, containerd 1.6.20, amd64, 14 GB available disk; repeated n8n pull failed with invalid tar header. Root cause not confirmed. Plan official Debian Bookworm Docker CE repository and simulated package installation before replacing conflicting packages. Preserve volumes and databases. n8n remains blocked; no production changes. MasterDevLog synchronization outstanding.
+
+### WSBCO-LOCAL-DEV-01B — Docker upgrade and n8n recovery (2026-12-15)
+Owner screenshots confirm official Docker CE 29.10.2, containerd 2.4.3, Compose 5.8.1 and Buildx 0.39.1 installed; hello-world runtime passed after upgrade; n8n_data named volume remains listed. Retry of docker.n8n.io/n8nio/n8n:latest completed all image layers successfully, resolving the observed extraction blocker. n8n container launch, localhost:5678 owner setup, workflow execution and persistence acceptance remain pending. Use loopback binding and persistent volume; stop unused services to conserve 2.7 GiB RAM. No production changes. Preserve existing local-first roadmap, Onform-first coaching priorities and experimental-only Ollama status. MasterDevLog synchronization pending verification.

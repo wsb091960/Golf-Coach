@@ -255,3 +255,6 @@ Owner screenshot confirms successful isolated ~/WSBCO-Research environment packa
 
 ### WSBCO-LOCAL-DEV-01B — QGIS acceptance (2026-12-15)
 Owner screenshots confirm QGIS 3.22.16 installed, Linux disk 25 GB total with 19 GB available after installation. Initial launch from Golf Coach .venv failed SIP/Python qgis imports; resolved using fresh terminal, deactivation and clearing PYTHONHOME/PYTHONPATH. System Python qgis.core import and GUI launch verified. GIS dataset loading and mapping tests pending. Next VS Code then optional Ollama benchmark. Preserve separate Python environments. No production changes. MasterDevLog synchronization outstanding.
+
+### WSBCO-LOCAL-DEV-01B — VS Code launch acceptance (2026-12-15)
+Owner screenshot confirms VS Code graphical welcome window launched successfully. Project folder loading and editor integration remain pending verification. Copilot sign-in optional; existing GitHub CLI authentication sufficient for Git operations. Next optional Ollama installation and small-model resource benchmark. No production changes. MasterDevLog synchronization outstanding.

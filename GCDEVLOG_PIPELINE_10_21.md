@@ -261,3 +261,6 @@ Owner screenshot confirms VS Code graphical welcome window launched successfully
 
 ### WSBCO-LOCAL-DEV-01B — Ollama installation (2026-12-15)
 Owner screenshot confirms zstd dependency resolved, Ollama 0.40.22 installed and systemd service started; NVIDIA/AMD GPU detection warning, CPU benchmark planned. Linux 2.7 GiB RAM, 2.5 GiB available, 25 GB disk with 15 GB available. VS Code 1.151.0 x64 version verified. Next qwen2.5:0.5b small-model smoke test; assess response accuracy, speed and memory before any GCIE integration. No production changes. MasterDevLog synchronization outstanding.
+
+### WSBCO-LOCAL-DEV-01B — Ollama smoke test (2026-12-15)
+Owner screenshot confirms qwen2.5:0.5b downloaded (397 MB), inference completed, loaded size 486 MB, 100% CPU backend, context 4096, 2.1 GiB available RAM after inference. Hardware smoke test passed; golf domain accuracy failed (incorrect clubface definition and curvature explanation, mixed-language output). Latency not measured. No independent coaching use; require PGA-grounded retrieval, deterministic physics and coach validation. Unload model when idle. Next PostgreSQL local setup; n8n planned. No production changes. MasterDevLog synchronization outstanding.

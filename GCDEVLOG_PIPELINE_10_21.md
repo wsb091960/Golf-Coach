@@ -246,3 +246,6 @@ Owner screenshots confirm ChromeOS Linux allocation increased to 25 GB, developm
 
 ### WSBCO-LOCAL-DEV-01B — Expanded toolkit (2026-12-15)
 Owner requested JupyterLab, QGIS, Docker and Ollama additions. Local filesystem verified 25 GB total, 3.9 GB used, 21 GB available; private WSBCO-Tools directory created. Plan sequential Docker/Compose smoke test, isolated JupyterLab research environment, QGIS, VS Code, optional small Ollama model benchmark and PostgreSQL when needed. Limit concurrent workloads on two-core 2.7 GiB Linux environment; avoid unnecessary persistent services. New tools not yet verified installed. Startup script instructions supplied, execution acceptance pending; persistent local authentication pending. No production changes. MasterDevLog synchronization outstanding.
+
+### WSBCO-LOCAL-DEV-01B — Docker acceptance (2026-12-15)
+Owner screenshot confirms Docker daemon startup, Docker Hub hello-world image pull and successful container execution; Docker Compose 1.29.2 installed (V1, upgrade to V2 before standardizing compose configurations). Multi-container acceptance not yet tested. Next isolated JupyterLab research environment; stop unused Docker services to conserve memory. No production changes. MasterDevLog synchronization outstanding.

@@ -258,3 +258,6 @@ Owner screenshots confirm QGIS 3.22.16 installed, Linux disk 25 GB total with 19
 
 ### WSBCO-LOCAL-DEV-01B — VS Code launch acceptance (2026-12-15)
 Owner screenshot confirms VS Code graphical welcome window launched successfully. Project folder loading and editor integration remain pending verification. Copilot sign-in optional; existing GitHub CLI authentication sufficient for Git operations. Next optional Ollama installation and small-model resource benchmark. No production changes. MasterDevLog synchronization outstanding.
+
+### WSBCO-LOCAL-DEV-01B — Ollama installation (2026-12-15)
+Owner screenshot confirms zstd dependency resolved, Ollama 0.40.22 installed and systemd service started; NVIDIA/AMD GPU detection warning, CPU benchmark planned. Linux 2.7 GiB RAM, 2.5 GiB available, 25 GB disk with 15 GB available. VS Code 1.151.0 x64 version verified. Next qwen2.5:0.5b small-model smoke test; assess response accuracy, speed and memory before any GCIE integration. No production changes. MasterDevLog synchronization outstanding.

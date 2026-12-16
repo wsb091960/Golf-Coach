@@ -249,3 +249,6 @@ Owner requested JupyterLab, QGIS, Docker and Ollama additions. Local filesystem 
 
 ### WSBCO-LOCAL-DEV-01B — Docker acceptance (2026-12-15)
 Owner screenshot confirms Docker daemon startup, Docker Hub hello-world image pull and successful container execution; Docker Compose 1.29.2 installed (V1, upgrade to V2 before standardizing compose configurations). Multi-container acceptance not yet tested. Next isolated JupyterLab research environment; stop unused Docker services to conserve memory. No production changes. MasterDevLog synchronization outstanding.
+
+### WSBCO-LOCAL-DEV-01B — JupyterLab installation (2026-12-15)
+Owner screenshot confirms successful isolated ~/WSBCO-Research environment package installation and JupyterLab 4.7.0 version check; NumPy, Pandas, Matplotlib and SciPy installed. Notebook execution and scientific workload benchmarks pending. Next QGIS installation and launch verification. No production changes. MasterDevLog synchronization outstanding.

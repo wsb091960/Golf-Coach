@@ -267,3 +267,11 @@ Owner screenshot confirms qwen2.5:0.5b downloaded (397 MB), inference completed,
 
 ### WSBCO-LOCAL-DEV-01B — PostgreSQL installation (2026-12-15)
 Owner screenshot confirms PostgreSQL 15.20 installed, main cluster online on port 5432, America/Los_Angeles timezone. SQL smoke test pending. Existing SQLite databases unchanged. Next n8n Community Edition via Docker, loopback port 5678 and persistent named volume; stop unused PostgreSQL and Ollama services to conserve RAM. n8n installation and acceptance pending. No production changes. MasterDevLog synchronization outstanding.
+
+### 2026-12-15 — WSBCO-LLM — Specialized Golf Coaching Language Model
+Status: Owner-directed development workstream within GCIE; planned, not implemented. Build a genuine WSBCO-specific model, not merely a chatbot wrapper. Qwen/Ollama are experimental candidates, not final selection. Owner reports follow-up prompt “Explain face and path in 3 sentences” yielded correct physics but lacked shot-shape terminology; exact response not supplied, so independent scoring pending. This qualifies the earlier failed smoke test without erasing it.
+- WSBCO-LLM-01: Benchmark local candidates on accuracy, terminology, latency, RAM and reproducibility; include all nine ball-flight patterns, centered-strike caveats and handedness.
+- 02: Curate licensed/authorized PGA six rules, 14 principles and preferences, TPI, TGM, P1–P10, biomechanics and coach-approved cases with provenance.
+- 03: Source-grounded RAG; 04: deterministic Python D-Plane, trajectory, Garmin R10 and biomechanics integration; 05: video and physical-screen integration.
+- 06: consented/deidentified coach-approved training datasets; 07: evaluate and fine-tune licensed open-weight model to produce specialized WSBCO weights, subject to resources; 08: held-out validation of physics, terminology, recommendations, abstention and longitudinal outcomes; 09: separately authorized production integration.
+Preserve PGA teaching hierarchy and smallest safe testable change; distinguish RAG from fine-tuning. Chromebook for initial CPU experiments; cloud GPU may be required later, no spending authorized. No production changes. Next: WSBCO-LLM-01 benchmark suite and baseline Qwen test.

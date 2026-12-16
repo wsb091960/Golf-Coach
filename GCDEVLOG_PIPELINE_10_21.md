@@ -264,3 +264,6 @@ Owner screenshot confirms zstd dependency resolved, Ollama 0.40.22 installed and
 
 ### WSBCO-LOCAL-DEV-01B — Ollama smoke test (2026-12-15)
 Owner screenshot confirms qwen2.5:0.5b downloaded (397 MB), inference completed, loaded size 486 MB, 100% CPU backend, context 4096, 2.1 GiB available RAM after inference. Hardware smoke test passed; golf domain accuracy failed (incorrect clubface definition and curvature explanation, mixed-language output). Latency not measured. No independent coaching use; require PGA-grounded retrieval, deterministic physics and coach validation. Unload model when idle. Next PostgreSQL local setup; n8n planned. No production changes. MasterDevLog synchronization outstanding.
+
+### WSBCO-LOCAL-DEV-01B — PostgreSQL installation (2026-12-15)
+Owner screenshot confirms PostgreSQL 15.20 installed, main cluster online on port 5432, America/Los_Angeles timezone. SQL smoke test pending. Existing SQLite databases unchanged. Next n8n Community Edition via Docker, loopback port 5678 and persistent named volume; stop unused PostgreSQL and Ollama services to conserve RAM. n8n installation and acceptance pending. No production changes. MasterDevLog synchronization outstanding.

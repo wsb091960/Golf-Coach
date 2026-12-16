@@ -281,3 +281,6 @@ Owner screenshot confirms SELECT version() returned one row, PostgreSQL 15.20 x8
 
 ### WSBCO-LOCAL-DEV-01B — n8n installation blocker (2026-12-15)
 Owner screenshot confirms n8n_data volume created; image pull failed during layer registration with archive/tar: invalid tar header. n8n not operational. Next verify Docker version and disk availability, retry image pull, investigate compatibility if repeated. Preserve volumes and existing applications. No production changes. MasterDevLog synchronization outstanding.
+
+### WSBCO-LOCAL-DEV-01B — Docker compatibility investigation (2026-12-15)
+Owner screenshots confirm Docker 20.10.24, containerd 1.6.20, amd64, 14 GB available disk; repeated n8n pull failed with invalid tar header. Root cause not confirmed. Plan official Debian Bookworm Docker CE repository and simulated package installation before replacing conflicting packages. Preserve volumes and databases. n8n remains blocked; no production changes. MasterDevLog synchronization outstanding.

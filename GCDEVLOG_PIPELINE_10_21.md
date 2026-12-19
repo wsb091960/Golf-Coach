@@ -157,3 +157,12 @@ Production merge e41a412 deployed live, but owner shell confirmed Calendar disab
 
 ### GC-SIM-BF-02 — Ball Flight Simulator enhancements (2026-12-14 Pacific)
 Status: Planned; owner reports existing simulator is great. Preserve current functionality. Add signed adjustable angle of attack (AoA), allow negative ball start direction (left), zero (straight), positive (right), and add Driver, 6-Iron and Wedge selector (appears currently driver-only). Proposed adjustable presets and ranges: driver 100 mph / 10.5° static loft / +3° AoA; 6-iron 85 mph / 28° / -4°; pitching wedge 75 mph / 46° / -5°; AoA -10° to +10°, start direction -15° to +15°. Presets and ranges are proposed, not owner-approved limits. Recalculate trajectory, spin, carry, apex and dispersion using consistent impact geometry; distinguish static and dynamic loft, avoid double-counting start direction, normalize Garmin R10 sign conventions. Verify signed inputs, club-specific trajectories, existing controls and Chromebook/iPad/Android regression in Development before production. No implementation or deployment claimed.
+
+
+## GC-REPORT-01 — Urgent: two-page student coaching report
+- Date: 2026-12-18. Status: Planned; urgent user directive.
+- Replace excessive ten-page generated student report with a strict maximum of two US Letter pages including images.
+- Page 1: concise ball-flight/impact diagnosis, relevant P1–P10 images and observations, PGA principles and relevant TPI findings.
+- Page 2: up to three coaching priorities, corrective drills, practice dosage, measurable targets and follow-up.
+- Retain detailed diagnostic evidence in coach workspace; do not fabricate missing data. Use PGA Coach branding.
+- Acceptance: verify actual PDF pagination with sparse and dense cases, readable typography, no clipping or blank pages, and mobile/desktop print/export. Preserve existing records and report data. Preview for coach approval before deployment.

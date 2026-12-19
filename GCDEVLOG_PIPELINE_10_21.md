@@ -166,3 +166,6 @@ Status: Planned; owner reports existing simulator is great. Preserve current fun
 - Page 2: up to three coaching priorities, corrective drills, practice dosage, measurable targets and follow-up.
 - Retain detailed diagnostic evidence in coach workspace; do not fabricate missing data. Use PGA Coach branding.
 - Acceptance: verify actual PDF pagination with sparse and dense cases, readable typography, no clipping or blank pages, and mobile/desktop print/export. Preserve existing records and report data. Preview for coach approval before deployment.
+
+### GC-REPORT-01 — terminology revision (2026-12-18)
+User directive supersedes earlier student-report TPI requirement: use normal everyday golf terminology. No TPI or TGM terminology or TPI screening sections in the student report. P1–P10 are the only technical swing-position framework; pair labels with plain-language descriptions. Keep technical frameworks and evidence in the coach workspace. Page 1: ball flight, swing observations with student images, improvement priorities. Page 2: corrections, drills, measurable goals and next lesson. Strict two-page maximum remains urgent. Status: planned, not implemented.

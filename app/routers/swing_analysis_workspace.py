@@ -514,6 +514,11 @@ def swing_analysis_coaching(
         )
 
     context = _workspace_context(db, analysis_id)
+    from app.routers.report_workspace import panel
+    try:
+        context["report_panel"] = panel(db, analysis_id)
+    except HTTPException as exc:
+        context["report_panel_error"] = str(exc.detail)
     return templates.TemplateResponse(
         request=request,
         name="swing_analysis_coaching.html",

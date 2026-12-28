@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from app.routers.coach_assistant import router as coach_assistant_router
 
 from app.database import Base, engine
+from app.routers import report_workspace as report_workspace_router
 from app.gcie import models as gcie_models
 from app.gcie import generated_models as gcie_generated_models
 from app.gcie.router import router as gcie_router
@@ -100,6 +101,7 @@ def health() -> dict[str, str]:
 # so paths such as /swing-analysis/new are not treated as analysis IDs.
 from app.routers import swing_analysis_workspace as swing_analysis_workspace_router
 app.include_router(swing_analysis_workspace_router.router)
+app.include_router(report_workspace_router.router)
 
 from app.routers import swing_analysis as swing_analysis_router
 app.include_router(swing_analysis_router.router)

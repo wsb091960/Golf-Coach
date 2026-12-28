@@ -138,6 +138,12 @@
             </div>
         </header>
 
+{% if report_panel and not is_preview %}
+{% include "report_workspace_panel.html" %}
+{% elif report_panel_error and not is_preview %}
+<p role="status">Report workspace unavailable · {{ report_panel_error }}</p>
+{% endif %}
+
 {% if guest_videos and not is_preview %}
 <section aria-label="Submitted lesson videos" style="background:white;padding:1rem;border-radius:12px;margin:1rem 0">
 <a href="/coach/intake">Incoming lessons</a>

@@ -1,0 +1,86 @@
+<section id="report-readiness" style="background:white;border:1px solid #d6e3db;border-radius:12px;padding:1rem;margin:1rem 0">
+  <h2>Report Readiness</h2>
+  <p><strong>{{ report_panel.readiness.state }}</strong> · Lesson {{ report_panel.lesson_date }} · {{ analysis.club or 'Club missing' }}</p>
+  <p>Review evidence for this swing. Original files remain private. Missing measurements are never generated.</p>
+  <details open>
+    <summary>Required inputs</summary>
+    <ul>
+    {% for row in report_panel.readiness.rows %}
+      <li><strong>{{ row.label }}</strong> · {{ row.state }}{% if row.note %} · {{ row.note }}{% endif %}</li>
+    {% endfor %}
+    </ul>
+  </details>
+  <details>
+    <summary>Lesson videos and Onform screenshots</summary>
+    <ul>
+    {% for video in report_panel.report_videos %}
+      <li>{{ video.title }} · {{ video.video_type }} · {{ video.camera_view }}
+        {% if video.stored_filename %}<a href="/sessions/{{ analysis.session_id }}/videos/{{ video.id }}/stream">View video</a>{% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+    {% for shot in report_panel.report_screenshots %}
+      <form method="post" action="/swing-analysis/{{ analysis.id }}/report-workspace/import-onform">
+        <p><a href="/swing-analysis/{{ analysis.id }}/workspace/onform-screenshot/{{ shot.stored_filename }}">{{ shot.original_filename }}</a></p>
+        <input type="hidden" name="sha256" value="{{ shot.sha256 }}">
+        <label>Use as <select name="kind"><option value="frame">Frame</option><option value="composite">Composite</option><option value="student_ks">Student KS</option></select></label>
+        <label>Position for frame <select name="position"><option value="">None</option>{% for n in range(1,11) %}<option>P{{ n }}</option>{% endfor %}</select></label>
+        <button>Link existing screenshot</button>
+      </form>
+    {% endfor %}
+  </details>
+  <details>
+    <summary>Report assets and versions</summary>
+    {% for asset in report_panel.assets %}
+      <article style="padding:.5rem;border-bottom:1px solid #d6e3db">
+        <a href="/swing-analysis/{{ analysis.id }}/report-workspace/assets/{{ asset.id }}">{{ asset.original_filename }}</a>
+        · {{ asset.kind }} {{ asset.position }} · {{ asset.processing_status }}
+        {% if asset.reference_version %} · Reference {{ asset.reference_version }}{% endif %}
+        {% if asset.report_version %} · PDF v{{ asset.report_version }}{% endif %}
+        <small>{{ asset.source }} · {{ asset.method }} · {{ asset.extraction_version }} · {{ asset.units }} · {{ asset.confidence }} · {{ asset.uploaded_at }} UTC</small>
+        {% if asset.kind != 'report_pdf' and asset.processing_status != 'approved' or asset.kind == 'report_pdf' and report_panel.readiness.latest_report and report_panel.readiness.latest_report.id == asset.id and report_panel.readiness.state == 'Report Generated' %}
+        <form method="post" action="/swing-analysis/{{ analysis.id }}/report-workspace/assets/{{ asset.id }}/approve">
+          <button>Approve reviewed {{ 'report' if asset.kind == 'report_pdf' else 'evidence' }}</button>
+        </form>
+        {% endif %}
+      </article>
+    {% else %}<p>No report workspace assets linked yet.</p>{% endfor %}
+    <form method="post" enctype="multipart/form-data" action="/swing-analysis/{{ analysis.id }}/report-workspace/assets">
+      <h3>Add actual evidence</h3>
+      <label>Type <select name="kind">{% for k in ['frame','composite','student_ks','els_ks','report_pdf'] %}<option value="{{ k }}">{{ k }}</option>{% endfor %}</select></label>
+      <label>Position for frame <select name="position"><option value="">None</option>{% for n in range(1,11) %}<option>P{{ n }}</option>{% endfor %}</select></label>
+      <label>File <input type="file" name="file" required accept="image/png,image/jpeg,image/webp,application/json,application/pdf"></label>
+      <label>Source <input name="source" required maxlength="255"></label>
+      <label>Measurement or extraction method <input name="method" required maxlength="100"></label>
+      <label>Extraction version <input name="extraction_version" value="manual-v1" required></label>
+      <label>Units <input name="units" maxlength="64"></label>
+      <label>Confidence <select name="confidence">{% for c in ['unknown','low','medium','high'] %}<option>{{ c }}</option>{% endfor %}</select></label>
+      <label>Els reference version <input name="reference_version" maxlength="100"></label>
+      <button>Save asset</button>
+    </form>
+  </details>
+  <details>
+    <summary>Coaching analysis, drills and unavailable evidence</summary>
+    {% set d = report_panel.report_details %}
+    <form method="post" action="/swing-analysis/{{ analysis.id }}/report-workspace/details">
+      <label>Coaching observations <textarea name="observations" maxlength="8000">{{ d.get('analysis',{}).get('observations','') }}</textarea></label>
+      <label>Comparative analysis <textarea name="comparison" maxlength="8000">{{ d.get('analysis',{}).get('comparison','') }}</textarea></label>
+      <label><input type="checkbox" name="analysis_reviewed" {% if d.get('analysis',{}).get('reviewed') %}checked{% endif %}> Coach reviewed analysis</label>
+      <p>For unavailable evidence, enter the reason after reviewing the source.</p>
+      {% for key in ['P1','P2','P3','P4','P5','P6','P7','P8','P9','P10','composite','student_ks','els_ks'] %}
+      <label>{{ key }} unavailable reason <input name="unavailable_{{ key }}" maxlength="500" value="{{ d.get('unavailable',{}).get(key,'') }}"></label>
+      {% endfor %}
+      {% for n in range(1,6) %}
+        {% set drill = d.get('drills',[])[n-1] if d.get('drills',[])|length >= n else {} %}
+        <fieldset><legend>Drill {{ n }}</legend>
+        {% for field in ['name','setup','action','success','dosage'] %}
+        <label>{{ field|capitalize }} <input name="drill_{{ n }}_{{ field }}" maxlength="1000" value="{{ drill.get(field,'') }}"></label>
+        {% endfor %}
+        </fieldset>
+      {% endfor %}
+      <label><input type="checkbox" name="unavailable_reviewed" {% if d.get('unavailable') %}checked{% endif %}> I reviewed the unavailable evidence decisions</label>
+      <label><input type="checkbox" name="drills_reviewed" {% if d.get('drills_reviewed') %}checked{% endif %}> Coach reviewed all five drills</label>
+      <button>Save workspace review</button>
+    </form>
+  </details>
+</section>

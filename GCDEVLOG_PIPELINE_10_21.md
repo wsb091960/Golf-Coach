@@ -306,3 +306,13 @@ Approved three-page PDF baseline GC-REPORT-01A remains; revised execution sequen
 
 ## 2026-12-21 (Pacific) — WSBCO-AS01 / WSBCO-LOCAL-DEV-02
 Owner approved Chromebook Linux application server. December 22 priority: install cloudflared, verify local port/authentication, configure named tunnel and permanent hostname, restrict access, test Android/iPad and private R2 playback/uploads. Keep Render production unchanged until reliability, backup/restore, OAuth callbacks, upload limits and security validated; separate migration authorization required. GCIE coordinates Python/FFmpeg/OpenCV retrieval and candidate frame extraction, P1–P10 detection and composite generation with coach verification; automatic detection remains unresolved. Coach supplies Onform evidence and approves analysis/release. Preserve approved three-page report and GC-REPORT-01B evidence workspace backlog. CRM future hosting assessment only; ATS cancelled, historical records retained. Ollama/n8n planned subject to capacity. No installation, tests or deployment performed. MasterDevLog and consolidated DevLogs updated in Library; ASDevLog created.
+
+### GC-REPORT-02A — Student workspace and report data integration
+Feature branch implementation adds private, versioned report workspace
+records, evidence review, readiness panel and owner-only WSBCOIE input
+contract. Existing session videos and Onform screenshots are reused.
+Isolated related tests: 47 passed and 21 subtests passed. Isolated startup,
+authenticated page, cross-origin rejection and SQLite backup readback passed.
+Chromebook working tree, live R2 and Chromebook backup acceptance remain
+unverified. Automatic PDF rendering, extraction and shared engine execution
+remain pending. No production deployment.

@@ -6,7 +6,7 @@
 - Creator handle visible in submitted screenshots: @JGolfFitness
 - Domain: Golf Coach / physical screening / mobility and movement control
 - Evidence type: five coach-submitted screenshots from the source video
-- Status: exercise labels and displayed dosage verified from screenshots; full video, technique, efficacy and runtime ingestion pending.
+- Status: all five exercises validated by William Burton, PGA Coach (coach confirmation, 2026-12-31 Pacific); exercise labels and displayed dosage verified from screenshots. Approved for inclusion in the WSBCOIE drill catalog. Full video, individual technique details, independent scientific efficacy evidence and runtime ingestion have not been verified.
 - Publication date: unknown.
 
 ## Screenshot extraction
@@ -22,6 +22,10 @@ The following exercise names and set/rep counts are visible. Dosage is a source 
 | JGF-ROT-05 | Squat Rotations | 3 x 10 | Deep squat position with one arm elevated holding a kettlebell-like object | Integrated squat mobility, trunk rotation and balance |
 
 Source caption visibly begins with a claim that 90% of golfers cannot make a full turn. The figure has no supporting study or population visible in the submitted evidence; do not treat as a measured prevalence, benchmark or rule.
+
+## Coach validation record
+
+William Burton, PGA Coach, confirmed that all five exercises are validated on 2026-12-31. Record validation_status = coach_validated for JGF-ROT-01 through JGF-ROT-05. This supersedes the earlier pending exercise-validation status. The confirmation concerns the exercises; it does not independently establish the source's prevalence claim, universal dosage, or diagnosis-to-exercise associations.
 
 ## Proposed mapping to existing Golf Coach physical screening
 
@@ -41,7 +45,7 @@ Potential swing relevance: P4 (backswing turn), P5–P6 (transition and rotation
 - Keep original source link, creator handle, screenshot provenance, displayed dosage, interpretation, verification status and review outcome.
 - Keep submitted screenshots in authorized evidence storage; do not republish images or private file references in GitHub.
 - Store source dosage separately from coach-selected dosage. Record unknown per-side interpretation, resistance and technique as unknown.
-- Attach candidates to relevant physical-screen findings within the shared WSBCOIE drill catalog; retain separate domain boundaries and require coach approval.
+- Register the five coach-validated exercises in the shared WSBCOIE drill catalog when runtime integration is implemented; retain separate domain boundaries and require coach review of individualized selections.
 - For report use, select from the approved five-drill report allowance as appropriate, not necessarily all five from this source. Use plain golf language and P positions only.
 - Full movement demonstration is needed before finalizing detailed prescription, equipment and progressions. Adapt range, load or balance support to ability and avoid painful or forced movements. Do not present these exercises as treatment or a universally required program.
 - Exclude unverified statistics and efficacy claims from automated recommendations/training evidence; test the smallest practical intervention using comparable measures and coach-approved outcomes.
